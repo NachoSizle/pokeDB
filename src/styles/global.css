@@ -1,149 +1,28 @@
-@import "tailwindcss";
-
+/* PokéDB Expedición — sistema visual.
+   Sin fuentes externas: pila del sistema (cero FOUT, cero peticiones,
+   LCP sin bloqueo). El carácter viene del mapa, el color y el motion. */
 :root {
-  --accent: 136, 58, 234;
-  --accent-light: 224, 204, 250;
-  --accent-dark: 49, 10, 101;
-  --accent-gradient: linear-gradient(
-    45deg,
-    rgb(var(--accent)),
-    rgb(var(--accent-light)) 30%,
-    white 60%
-  );
-  
-  /* Colores temáticos de Pokémon */
-  --fire: 255, 123, 67;
-  --water: 67, 156, 255;
-  --grass: 67, 255, 156;
-  --electric: 255, 255, 67;
-  --psychic: 255, 67, 186;
-  --ice: 67, 255, 255;
-  --dragon: 186, 67, 255;
-  --dark: 67, 67, 67;
-  --fighting: 186, 123, 67;
-  --poison: 186, 67, 186;
-  --ground: 186, 156, 67;
-  --flying: 156, 186, 255;
-  --bug: 156, 255, 67;
-  --rock: 186, 186, 123;
-  --ghost: 123, 67, 186;
-  --steel: 156, 156, 186;
-  --fairy: 255, 186, 255;
-  --normal: 186, 186, 156;
+  --ink: #0d1526; --panel: rgba(13, 21, 38, .88); --panel-2: rgba(20, 32, 56, .92);
+  --paper: #f4ecd8; --muted: #a9b4c8; --accent: #c6f24e; --accent-2: #ffb340;
+  --radius: 18px; --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
 }
-
-* {
-  box-sizing: border-box;
-  text-decoration: none;
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: var(--font); background: var(--ink); color: var(--paper); }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-
-html {
-  font-family: system-ui, sans-serif;
-  scroll-behavior: smooth;
-}
-
-body {
-  background: linear-gradient(135deg, #0f0f23 0%, #2d1b69 35%, #0f0f23 100%);
-  min-height: 100vh;
-  color: #e2e8f0;
-}
-
-/* 🎯 Clases de accesibilidad para screen readers */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.sr-only:focus {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: inherit;
-  margin: inherit;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-}
-
-/* 🎯 Estilos de enfoque mejorados para navegación por teclado */
-.focus-visible:focus,
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid rgb(168, 85, 247);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* 🎯 Mejoras de contraste para textos */
-.text-enhanced {
-  color: #f1f5f9;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-/* 🎯 Estados de enfoque para elementos interactivos */
-button, 
-a, 
-[role="button"],
-[tabindex]:not([tabindex="-1"]) {
-  transition: all 0.2s ease;
-}
-
-button:focus,
-a:focus,
-[role="button"]:focus {
-  transform: scale(1.02);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
-}
-
-/* Estilos para tarjetas de Pokémon */
-.pokemon-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
-}
-
-.pokemon-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-}
-
-/* Efectos de brillo para tipos de Pokémon */
-.type-fire { background: linear-gradient(135deg, rgba(var(--fire), 0.2), rgba(var(--fire), 0.1)); }
-.type-water { background: linear-gradient(135deg, rgba(var(--water), 0.2), rgba(var(--water), 0.1)); }
-.type-grass { background: linear-gradient(135deg, rgba(var(--grass), 0.2), rgba(var(--grass), 0.1)); }
-.type-electric { background: linear-gradient(135deg, rgba(var(--electric), 0.2), rgba(var(--electric), 0.1)); }
-.type-psychic { background: linear-gradient(135deg, rgba(var(--psychic), 0.2), rgba(var(--psychic), 0.1)); }
-.type-ice { background: linear-gradient(135deg, rgba(var(--ice), 0.2), rgba(var(--ice), 0.1)); }
-.type-dragon { background: linear-gradient(135deg, rgba(var(--dragon), 0.2), rgba(var(--dragon), 0.1)); }
-.type-dark { background: linear-gradient(135deg, rgba(var(--dark), 0.2), rgba(var(--dark), 0.1)); }
-.type-fighting { background: linear-gradient(135deg, rgba(var(--fighting), 0.2), rgba(var(--fighting), 0.1)); }
-.type-poison { background: linear-gradient(135deg, rgba(var(--poison), 0.2), rgba(var(--poison), 0.1)); }
-.type-ground { background: linear-gradient(135deg, rgba(var(--ground), 0.2), rgba(var(--ground), 0.1)); }
-.type-flying { background: linear-gradient(135deg, rgba(var(--flying), 0.2), rgba(var(--flying), 0.1)); }
-.type-bug { background: linear-gradient(135deg, rgba(var(--bug), 0.2), rgba(var(--bug), 0.1)); }
-.type-rock { background: linear-gradient(135deg, rgba(var(--rock), 0.2), rgba(var(--rock), 0.1)); }
-.type-ghost { background: linear-gradient(135deg, rgba(var(--ghost), 0.2), rgba(var(--ghost), 0.1)); }
-.type-steel { background: linear-gradient(135deg, rgba(var(--steel), 0.2), rgba(var(--steel), 0.1)); }
-.type-fairy { background: linear-gradient(135deg, rgba(var(--fairy), 0.2), rgba(var(--fairy), 0.1)); }
-.type-normal { background: linear-gradient(135deg, rgba(var(--normal), 0.2), rgba(var(--normal), 0.1)); }
-
-code {
-  font-family:
-    Menlo,
-    Monaco,
-    Lucida Console,
-    Liberation Mono,
-    DejaVu Sans Mono,
-    Bitstream Vera Sans Mono,
-    Courier New,
-    monospace;
-}
+.chip { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .7rem;
+  border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: #10182b; }
+.btn { border: 0; border-radius: 999px; padding: .65rem 1.15rem; font-weight: 800;
+  background: var(--accent); color: #16210a; transition: transform .18s ease, filter .18s ease; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.btn.ghost { background: rgba(255,255,255,.1); color: var(--paper); }
+.panel { background: var(--panel); border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
