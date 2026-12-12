@@ -1,0 +1,4 @@
+# Binarios validados (modelos GO pipeline-20 + escena original): Git LFS.
+public/models/**/*.glb filter=lfs diff=lfs merge=lfs -text
+public/scene/**/*.webp filter=lfs diff=lfs merge=lfs -text
+public/scene/**/*.png filter=lfs diff=lfs merge=lfs -text

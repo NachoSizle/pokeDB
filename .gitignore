@@ -3,9 +3,6 @@ dist/
 .astro/
 .env*
 !.env.example
-# 302 GLB de Pokémon GO (~60 MB): no viven en git.
-# Se sirven desde CDN / Git LFS / public/models en el despliegue.
-# Ver docs/MODELS.md y scripts/sync-models.mjs
-public/models/
+# Modelos y escena viven en Git LFS (ver .gitattributes y docs/MODELS.md).
 *.log
 .DS_Store

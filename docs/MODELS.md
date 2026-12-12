@@ -6,18 +6,32 @@ texturas embebidas y validados **especie a especie** en la ficha real
 (ojos, boca, opacidad en píxel, escala, reposo en placa, shiny real de
 los bundles oficiales de Niantic, nunca filtro de color).
 
-## Por qué no están en git
+## Dónde viven: Git LFS en este repo
 
-Son ~60 MB de binarios. En git serían lentos de clonar y el conector de
-subida solo admite snapshots UTF-8. Estrategia:
+Vía elegida: **Git LFS** (`public/models/**/*.glb`,
+`public/scene/**/*.{webp,png}`, ver `.gitattributes`). Vercel clona con
+LFS y sirve los binarios desde el mismo dominio con
+`Cache-Control: immutable` (`vercel.json`) y URL versionada
+`?v=pipeline-20`: sin CDN extra, sin CORS, sin coste nuevo y con los
+binarios versionados junto al código que los consume.
 
-1. **Producción:** servirlos desde CDN o desde `public/models/` del
-   despliegue, con `Cache-Control: immutable` (ya en `vercel.json`) y
-   URL versionada `?v=pipeline-20`.
-2. **Alternativa:** Git LFS (`git lfs track "public/models/**/*.glb"`).
-3. **Local:** `node scripts/sync-models.mjs <carpeta>` copia y verifica
-   que hay 151 + 151 GLB antes de desplegar.
-4. Configura `PUBLIC_MODEL_BASE_URL` si viven en otro dominio.
+Son 370 archivos / 74,9 MB: 302 GLB (151 regular + 151 shiny) y la
+escena original (19 fondos de hábitat `env-*.webp`, mundo de Kanto,
+hierba, FX de ataque y entrenadores). Inventario con sha256 en
+`docs/assets-manifest.json`; `node scripts/verify-assets.mjs` lo
+comprueba entero.
+
+El conector de Muse solo sube snapshots de texto UTF-8 (sin binarios,
+sin LFS, sin releases), así que el push LFS lo hace Nacho en un paso:
+
+```bash
+bash scripts/push-assets-lfs.sh pokedb-assets-pipeline-20.tar.gz
+```
+
+Alternativas descartadas: release assets (sin herramienta de subida en
+el conector y URL con redirección, peor caché), CDN/R2/Vercel Blob
+(cuentas sin conectar y coste/operación extra para 75 MB), base64 en
+git (infla el repo ~100 MB y ensucia cada clon).
 
 ## Reglas que no se rompen
 

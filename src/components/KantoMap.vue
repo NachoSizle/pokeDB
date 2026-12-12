@@ -127,7 +127,7 @@ onMounted(() => { loadDiary(); phase.value = solarPhase(); });
               <stop offset="1" :stop-color="phase === 'noche' ? '#54452a' : '#e9c46a'" />
             </linearGradient>
           </defs>
-          <rect :width="W" :height="H" fill="url(#sea)" />
+          <rect :width="W" :height="H" fill="url(#sea)" opacity=".82" />
           <path fill="url(#land)" stroke="#386641" stroke-width="10"
             d="M180 220 L620 90 L1180 60 L1900 90 L2380 260 L2440 700 L2260 1080 L1900 1240 L1760 1500 L1180 1620 L520 1580 L240 1280 L140 760 Z" />
           <path fill="#5b8e7d" opacity=".65" d="M420 420 Q900 260 1500 420 T2280 620 L2200 980 Q1500 820 900 980 T360 820 Z" />
@@ -193,7 +193,7 @@ onMounted(() => { loadDiary(); phase.value = solarPhase(); });
 </template>
 
 <style scoped>
-.expedition { position: fixed; inset: 0; overflow: hidden; background: #123; }
+.expedition { position: fixed; inset: 0; overflow: hidden; background: #123 url('/scene/kanto-world.webp?v=pipeline-20') center / cover no-repeat; }
 .expedition[data-solar="amanecer"] { filter: saturate(1.1) hue-rotate(-8deg); }
 .expedition[data-solar="atardecer"] { filter: saturate(1.15) hue-rotate(-16deg) brightness(.94); }
 .expedition[data-solar="noche"] { filter: brightness(.82) saturate(.9); }

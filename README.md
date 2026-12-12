@@ -49,9 +49,11 @@ fuente, opacidad real en píxel, escala y reposo sobre la placa, shiny
 de los bundles oficiales (nunca un filtro de color), llamas que se
 comportan como fuego y cuerpo entero centrado también al orbitar.
 
-No viven en git (~60 MB binarios): se sirven desde CDN o
-`public/models/` con caché inmutable y URL versionada `?v=pipeline-20`.
-Detalle y reglas en [docs/MODELS.md](docs/MODELS.md).
+Viven en **Git LFS** en este repo (`public/models/`, junto a la escena
+original en `public/scene/`): Vercel los sirve del mismo dominio con
+caché inmutable y URL versionada `?v=pipeline-20`. Inventario sha256 en
+`docs/assets-manifest.json`. Detalle y reglas en
+[docs/MODELS.md](docs/MODELS.md).
 
 ## Arquitectura
 
@@ -118,18 +120,18 @@ npm run budget     # presupuestos de bundle + fichas prerenderizadas
 npm run lighthouse # Lighthouse local (requiere Chrome + lighthouse)
 ```
 
-Modelos 3D en local o despliegue:
+Modelos 3D y escena (Git LFS; clona con `git lfs pull`):
 
 ```bash
-node scripts/sync-models.mjs <carpeta-con-regular-y-shiny>
-# o apunta a un CDN:
+node scripts/verify-assets.mjs   # 370 archivos, 302 GLB, sha256
+# o apunta los modelos a un CDN externo:
 PUBLIC_MODEL_BASE_URL=https://tu-cdn.example npm run build
 ```
 
 ## Despliegue
 
 Pensado para **Vercel** (sitio estático): `vercel.json` ya fija caché
-inmutable para `/_assets/` y `/models/`, y cabeceras de seguridad
+inmutable para `/_assets/`, `/models/` y `/scene/`, y cabeceras de seguridad
 básicas. Cualquier hosting estático sirve igual: sube `dist/` y los
 modelos según [docs/MODELS.md](docs/MODELS.md).
 
