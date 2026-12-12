@@ -2,6 +2,8 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.4.2",
     "@astrojs/vue": "^5.1.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "astro": "^5.12.8",
     "three": "^0.180.0",
     "vue": "^3.5.18"
@@ -9,6 +11,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/three": "^0.180.0",
+    "sharp": "^0.35.6",
+    "terser": "^5.51.4",
     "typescript": "^5.9.2",
     "vue-tsc": "^3.0.4"
   },
@@ -25,8 +29,9 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs",
-    "prebuild": "node scripts/decode-assets.mjs",
-    "assets:decode": "node scripts/decode-assets.mjs"
+    "prebuild": "node scripts/decode-assets.mjs && node scripts/optimize-assets.mjs",
+    "assets:decode": "node scripts/decode-assets.mjs",
+    "assets:optimize": "node scripts/optimize-assets.mjs"
   },
   "type": "module",
   "version": "2.0.0"

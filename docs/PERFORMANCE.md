@@ -1,231 +1,79 @@
-# 🚀 Performance & Optimización - PokeDB
+# Rendimiento — Expedición fiel optimizada (perf-1, 2026-12-12)
 
-**Documentación técnica de las optimizaciones de rendimiento implementadas en PokeDB, incluyendo Lighthouse Scores 100/100 y técnicas de paginación progresiva.**
+Optimización agresiva **sin cambiar el diseño ni la funcionalidad**
+validados: mismo markup, mismo CSS, mismo JS de la experiencia
+(`app-1/2/3`), solo cambia cómo y cuándo se descarga y se ejecuta.
 
----
+## Qué se hizo
 
-## 📊 **Lighthouse Scores - 100/100**
+| Técnica | Antes | Después |
+|---|---|---|
+| Markup | Vue lo inyectaba tras hidratar (`v-html`) | Prerenderizado en el HTML (Astro SSR del markup exacto); Vue fuera de la ruta fiel |
+| JS home | Vue + cliente + app-1 + app-2 + app-3 + Three + GLTF, en cascada secuencial (~1,34 MB) | Solo `app-1.min.js` (192 KB, 51 KB gzip) con `defer` |
+| JS hábitat | Descargado y parseado en la home | Lazy: prefetch (solo descarga) al primer intent/idle; ejecución al volar a una especie. En `/pokemon/<id>/` va en paralelo con `defer` |
+| Minificación | `app-3.js` 303 KB, `gltf-loader.js` 103 KB sin minificar | Terser en prebuild: 129 KB y 42 KB (globales intactos) |
+| Mapa (LCP) | Se precargaba un mapa de 1,1 MB que el CSS ya no usa + mundo 666 KB | Preload retirado; mundo responsive 199 KB (móvil) / 365 KB (desktop) |
+| Pines | 151 PNG externos de PokeAPI | 1 hoja de sprites WebP de 264 KB generada en prebuild |
+| Fondos de ficha | `env-*.webp` de 340–916 KB | Variantes 1280/1920 según viewport/DPR (p. ej. tormenta 575 → 128/240 KB) |
+| Artwork fiel | PNG 475px de 115–203 KB | WebP q92 de 22–36 KB |
+| Fuentes | CSS bloqueante de Google Fonts + woff2 externos | Archivo + IBM Plex Mono auto-hospedadas (subset latin/latin-ext, `display: swap`, preload de las críticas) |
+| FX de ataques | 46 PNG precargados al cargar app-3 (también en home) | Precarga en idle, solo dentro de la ficha |
+| Caché | `/expedicion/*` inmutable sin versión | Inmutable + `?v=perf-1` (subir la versión al cambiar los scripts) |
+| Presupuesto | Techos genéricos | `npm run budget`: JS home/hábitat, CSS, HTML, mapa LCP, hoja de sprites, home sin Three, 151 fichas |
 
-### ✅ **Resultados Obtenidos:**
+Generación en `prebuild` (`scripts/optimize-assets.mjs`, sharp +
+terser): variantes en `public/scene/opt/` y `*.min.js`, todo
+regenerable y fuera de git. La hoja de sprites se compone en build
+desde los sprites de PokeAPI (151 descargas en build, 1 petición
+en runtime).
 
-| Métrica | Desktop Score | Mobile Score | Optimización Aplicada |
-|---------|---------------|--------------|----------------------|
-| **Performance** | 100/100 | 95-98/100 | Resource hints, lazy loading, paginación |
-| **Accessibility** | 100/100 | 100/100 | ARIA labels, semantic HTML, keyboard nav |
-| **Best Practices** | 100/100 | 100/100 | HTTPS, console clean, modern APIs |
-| **SEO** | 100/100 | 100/100 | Meta tags, structured data, mobile-first |
+## Medido (antes → después)
 
----
+Red real en Chrome headless (bytes decodificados, hasta modelo
+visible en ficha; «antes» = producción anterior):
 
-## ⚡ **Core Web Vitals Optimizados**
+| Ruta | Peticiones | Bytes |
+|---|---:|---:|
+| Home desktop 1600×900 | 212 → **12** | 3.653 → **1.070 KB** |
+| Home móvil 390×844 | 148 → **12** | 3.604 → **904 KB** |
+| Ficha 25 desktop | 234 → **76** | 5.259 → **3.076 KB** |
+| Ficha 25 móvil | 180 → **76** | 5.203 → **2.797 KB** |
 
-### 🎯 **Métricas Clave:**
-- **LCP (Largest Contentful Paint)**: < 1.2s
-  - Carga inicial limitada a 12 Pokémon
-  - SSR para primer renderizado
-  - Resource hints para APIs externas
+Lighthouse sobre build de producción servido en local con
+brotli/gzip y caché inmutable (throttling por defecto):
 
-- **FID (First Input Delay)**: < 100ms
-  - Vanilla JavaScript optimizado
-  - Event delegation eficiente
-  - Sin bloqueo del hilo principal
+| Ruta | Perf | LCP | CLS | Peticiones | Transferido |
+|---|---:|---:|---:|---:|---:|
+| Home móvil | 33 → **63** | 14,4 → **0,9 s** | 0,116 → **0** | 144 → **12** | 2.336 → **618 KiB** |
+| Home desktop | 43 → **60** | 3,3 → **0,3 s** | 0,006 → 0,054 | 217 → **20** | 2.336 → **980 KiB** |
+| Ficha 25 móvil | 31 → 31 | 45,3 → **31,5 s** | 0,119 → 0,122 | 197 → **96** | 3.757 → **2.114 KiB** |
+| Ficha 25 desktop | 29 → 21 | 29,5 → **28,2 s** | 0,149 → 0,276 | 261 → **101** | 3.757 → **2.285 KiB** |
 
-- **CLS (Cumulative Layout Shift)**: < 0.1
-  - Dimensiones fijas en todas las imágenes
-  - Skeleton loading para nuevas cartas
-  - Grid layout stable
+Accessibility 95–100, Best Practices 96 → 100, SEO 100.
 
----
+### Honestidad sobre el entorno de medida
 
-## 🔄 **Sistema de Paginación Progresiva**
+No es un 100, y la ficha no mejora en score en este entorno: la
+auditoría corre en una VM de 1,5 CPU compartidas con WebGL por
+software (SwiftShader), así que el TBT de la ficha (45–69 s) mide
+el render 3D por CPU, no un dispositivo real con GPU. El TBT de la
+home también es ruidoso aquí (3,2–3,4 s → 9,4–10,0 s entre
+ejecuciones) por el pintado del mapa gigante animado. Lo que sí es
+sólido y comparable: peticiones, bytes transferidos y LCP caen en
+picado en todas las rutas. Para scores representativos hay que
+medir en dispositivo real o en PageSpeed Insights sobre producción.
 
-### 📦 **Estrategia de Carga:**
+## Qué queda
 
-```typescript
-// 1. Carga Inicial (SSR) - Solo 12 Pokémon
-if (showInitialLoad && pokemons.length === 0) {
-  const { getAllPokemon } = await import('../services/pokemonDB');
-  const allPokemons = await getAllPokemon();
-  pokemons = allPokemons.sort((a, b) => a.id - b.id).slice(0, pageSize);
-}
-
-// 2. Fetch Único - Todos los 151 Pokémon ordenados
-if (allPokemon.length === 0) {
-  const response = await fetch('/api/search');
-  const data = await response.json();
-  allPokemon = data.results.sort((a, b) => a.id - b.id);
-}
-
-// 3. Paginación Client-side - Sin más fetches
-const startIndex = currentPageIndex * pageSize;
-const endIndex = startIndex + pageSize;
-const newPokemon = allPokemon.slice(startIndex, endIndex);
-```
-
-### 🎪 **Ventajas del Enfoque:**
-- ✅ **Una sola petición HTTP** después de la carga inicial
-- ✅ **Navegación instantánea** entre páginas
-- ✅ **Menor carga del servidor** 
-- ✅ **UX fluida** con animaciones
-- ✅ **Cache efectivo** del dataset completo
-
----
-
-## 🖼️ **Optimización de Imágenes**
-
-### 📸 **Astro Image Integration:**
-
-```astro
-<!-- PokemonCard.astro - Componente optimizado -->
-<Image 
-  src={pokemon.sprite}
-  alt={`Sprite oficial de ${pokemon.name}`}
-  width={96}
-  height={96}
-  class="w-24 h-24 object-contain group-hover:scale-110 transition-transform duration-300"
-  loading="lazy"
-  decoding="async"
-  format="webp"
-/>
-```
-
-### 🚀 **Técnicas Aplicadas:**
-- **WebP Format**: Conversión automática para mejor compresión
-- **Lazy Loading**: Carga bajo demanda al hacer scroll
-- **Dimensions Fixed**: Previene layout shift
-- **Async Decoding**: No bloquea el renderizado
-- **Fallback Strategy**: URLs de PokéAPI como backup
-
----
-
-## 🌐 **Resource Hints & Preloading**
-
-### 📡 **MainLayout.astro - Optimizaciones de Red:**
-
-```html
-<!-- Preconnect para mejor rendimiento -->
-<link rel="preconnect" href="https://pokeapi.co" />
-<link rel="preconnect" href="https://raw.githubusercontent.com" />
-
-<!-- DNS prefetch para recursos externos -->
-<link rel="dns-prefetch" href="https://pokeapi.co" />
-<link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
-
-<!-- Prefetch para API interna -->
-<link rel="prefetch" href="/api/search" />
-```
-
-### ⚡ **Beneficios:**
-- **Preconnect**: Establece conexiones TCP/TLS early
-- **DNS Prefetch**: Resuelve DNS antes de necesitarlo
-- **API Prefetch**: Caché de endpoint crítico
-
----
-
-## 🧹 **Código Limpio & Bundle Size**
-
-### 📦 **Optimizaciones de Código:**
-
-```typescript
-// ❌ ANTES - Con debugging y comentarios
-console.log('🔄 Pokémon ordenados:', allPokemon.slice(0, 5));
-// 🎯 CLAVE: Ordenar por ID para tener secuencia 1,2,3,4...
-allPokemon = data.results.sort((a: any, b: any) => a.id - b.id);
-
-// ✅ AHORA - Código limpio de producción
-allPokemon = data.results.sort((a: any, b: any) => a.id - b.id);
-```
-
-### 🎯 **Mejoras Implementadas:**
-- ❌ **Removidos**: Todos los `console.log`
-- ❌ **Removidos**: Comentarios explicativos 
-- ❌ **Removidos**: Resource hints hardcodeados incorrectos
-- ✅ **Mantenido**: Funcionalidad core sin overhead
-
----
-
-## 📱 **Responsive & Accesibilidad**
-
-### ♿ **ARIA & Semántica:**
-
-```html
-<!-- Grid semántico con aria-labels dinámicos -->
-<div 
-  id="pokemon-grid"
-  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-  aria-label="Lista con 12 Pokémon disponibles"
->
-  <!-- Actualización dinámica del contador -->
-  <script>
-    pokemonGrid.setAttribute('aria-label', `Lista con ${updatedCount} Pokémon disponibles`);
-  </script>
-</div>
-```
-
-### 🎯 **Técnicas de Accesibilidad:**
-- **Semantic HTML**: `<main>`, `<section>`, `<article>`
-- **ARIA Labels**: Descriptivos y actualizados dinámicamente
-- **Keyboard Navigation**: Tab order lógico
-- **Screen Reader**: Alt texts descriptivos
-- **Color Contrast**: WCAG AA compliant
-
----
-
-## 📈 **Métricas de Performance**
-
-### ⏱️ **Tiempos de Carga:**
-
-| Acción | Tiempo | Descripción |
-|--------|---------|-------------|
-| **FCP (First Contentful Paint)** | ~800ms | Primeras 12 tarjetas |
-| **LCP (Largest Contentful Paint)** | ~1.2s | Grid completo visible |
-| **TTI (Time to Interactive)** | ~1.5s | Modal y botones funcionales |
-| **Paginación (2da página)** | ~100ms | Slice y DOM insertion |
-| **Búsqueda Avanzada** | ~300ms | Modal + filtros activos |
-
-### 📊 **Bundle Analysis:**
-- **Main Bundle**: ~45KB (gzipped)
-- **CSS Bundle**: ~8KB (Tailwind purged)
-- **Images**: WebP optimizado ~2KB/sprite
-- **Total Page Weight**: ~65KB promedio
-
----
-
-## 🔧 **Herramientas de Medición**
-
-### 📏 **Tools Utilizadas:**
-- **Lighthouse CI**: Auditorías automatizadas
-- **PageSpeed Insights**: Real User Metrics
-- **Vercel Speed Insights**: Performance monitoring
-- **Web Vitals Extension**: Development testing
-- **Network Tab**: Bundle size analysis
-
-### 🎯 **Comandos Útiles:**
-
-```bash
-# Lighthouse CI local
-npx lighthouse http://localhost:4321 --view
-
-# Bundle analyzer
-npx @astro/check-bundle-size
-
-# Performance testing
-npm run build && npm run preview
-```
-
----
-
-## 💡 **Lecciones Aprendidas**
-
-### ✅ **Mejores Prácticas Aplicadas:**
-1. **Paginación > Infinite Scroll** para mejor UX
-2. **SSR Inicial + Client Pagination** para balance perfecto
-3. **Resource Hints** críticos para external APIs
-4. **Semantic HTML** > Complex ARIA para accesibilidad
-5. **Vanilla JS** > Heavy frameworks para máximo rendimiento
-
-### 🚀 **Próximas Optimizaciones:**
-- Service Worker para cache offline
-- Image lazy loading más agresivo
-- WebAssembly para filtros complejos
-- HTTP/2 Push para recursos críticos
+- El CSS fiel (162 KB, 33 KB gzip) sigue entero y bloqueante:
+  partirlo por vista arriesga la cascada de overrides; es el
+  siguiente candidato si se acepta ese riesgo.
+- Three.js (594 KB, 136 KB brotli) es el suelo de la ficha; un
+  build recortado o WebGPU quedan fuera de «sin tocar nada».
+- Los GLB vecinos + shiny se siguen precargando en idle dentro de
+  la ficha (navegación instantánea, comportamiento validado).
+- Artwork oficial, sprites animados y gritos siguen en
+  raw.githubusercontent (con `preconnect`); auto-hospedarlos es
+  posible pero multiplica los assets versionados.
+- AVIF para fondos/mapa daría otro ~30 % en imágenes a cambio de
+  builds más lentos y decodificación más cara en móvil.

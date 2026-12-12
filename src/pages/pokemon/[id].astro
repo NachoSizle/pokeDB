@@ -1,6 +1,6 @@
 ---
 import ExpedicionLayout from '@/layouts/ExpedicionLayout.astro';
-import ExpedicionApp from '@/components/ExpedicionApp.vue';
+import ExpedicionApp from '@/components/ExpedicionApp.astro';
 import { POKEMON } from '@/lib/data';
 import type { Pokemon } from '@/lib/types';
 
@@ -14,5 +14,5 @@ const { pokemon: p } = Astro.props;
   title={`#${String(p.id).padStart(3, '0')} ${p.name} — PokéDB Expedición`}
   description={`${p.name}, ${p.category} de tipo ${p.types.join('/')}. ${p.description} Hábitat: ${p.zoneName}.`}
 >
-  <ExpedicionApp client:load initialId={p.id} />
+  <ExpedicionApp initialId={p.id} />
 </ExpedicionLayout>

@@ -55,13 +55,21 @@
      no ofrece animaciones de ataques; estos son los sprites
      de efectos del propio ecosistema de los juegos. */
   var FX_IMGS={};
-  ['fireball','bluefireball','electroball','energyball','flareball','iceball','mistball','shadowball',
-   'wisp','purplewisp','poisonwisp','waterwisp','mudwisp','blackwisp','leaf1','leaf2','petal','feather',
-   'icicle','rock1','rock2','rock3','lightning','impact','hitmarker','leftslash','rightslash',
-   'leftclaw','rightclaw','topbite','bottombite','fist','foot','heart','shine','sound','moon','web',
-   'bone','sword','gear','rainbow','stare','alpha','shell'].forEach(function(n){
-    var im=new Image();im.decoding='async';im.src='/scene/fx/fx-'+n+'.png';FX_IMGS[n]=im;
-  });
+  /* Los 46 sprites FX se precargan en idle: no compiten con el
+     modelo/fondo de la ficha y están listos antes del primer
+     ataque (fxImg ya tolera que aún no hayan llegado). */
+  function preloadFx(){
+    ['fireball','bluefireball','electroball','energyball','flareball','iceball','mistball','shadowball',
+     'wisp','purplewisp','poisonwisp','waterwisp','mudwisp','blackwisp','leaf1','leaf2','petal','feather',
+     'icicle','rock1','rock2','rock3','lightning','impact','hitmarker','leftslash','rightslash',
+     'leftclaw','rightclaw','topbite','bottombite','fist','foot','heart','shine','sound','moon','web',
+     'bone','sword','gear','rainbow','stare','alpha','shell'].forEach(function(n){
+      if(FX_IMGS[n])return;
+      var im=new Image();im.decoding='async';im.src='/scene/fx/fx-'+n+'.png';FX_IMGS[n]=im;
+    });
+  }
+  if(window.requestIdleCallback)requestIdleCallback(preloadFx,{timeout:3000});
+  else setTimeout(preloadFx,1200);
   function fxImg(name){var im=FX_IMGS[name];return (im&&im.complete&&im.naturalWidth)?im:null}
   function drawFxSprite(name,x,y,size,rot,alpha,flip,blend){
     var im=fxImg(name);if(!im)return false;

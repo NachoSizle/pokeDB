@@ -8,7 +8,7 @@
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Three.js](https://img.shields.io/badge/Three.js-lazy-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-97%20home%20%C2%B7%2095%20ficha-0cce6b)](#rendimiento-medido)
+[![Lighthouse](https://img.shields.io/badge/Lighthouse-home%2063%20m%C3%B3vil%20%C2%B7%20LCP%200%2C9s-blue)](#rendimiento-medido)
 
 [Demo](https://pokedb-astro.vercel.app) · [Modelos 3D](docs/MODELS.md) · [Arquitectura](#arquitectura)
 
@@ -69,54 +69,50 @@ versionada `?v=pipeline-20`, sin Git LFS ni CDN externo. Inventario sha256 en
 ## Arquitectura
 
 ```
-Astro (SSG) ── páginas estáticas rápidas
- ├─ /                  mapa de Kanto (isla Vue, client:idle)
- └─ /pokemon/<id>/     151 fichas prerenderizadas en build
-        ├─ ModelViewer.vue   Three.js + GLB, dynamic import, solo en ficha
-        └─ FichaTabs.vue     Resumen / Combate / Defensa / Evolución
+Astro (SSG) ── 152 rutas prerenderizadas, cero servidor
+ ├─ /                  markup SSR + app-1.min.js (mapa, búsqueda,
+ │                     radar, diario) — Three.js NO se descarga
+ └─ /pokemon/<id>/     ficha fiel; Three + GLTF + app-2/3 en
+                       paralelo con defer, GLB de Pokémon GO
 
-Vue 3 ── solo componentes interactivos reutilizables (islas)
- ├─ KantoMap · ModelViewer · FichaTabs
- ├─ TypeBadge · StatBars · EvolutionChain
- └─ lib/store.ts  diario/equipo + ciclo solar (reactive, localStorage)
-
-Datos tipados en src/data/ (151 especies, zonas, ciudades, tipos,
-registro de modelos) — la home solo carga el subconjunto ligero del mapa.
+ExpedicionApp.astro ── monta el markup exacto y orquesta la carga:
+                       hábitat 3D lazy al primer intent/vuelo,
+                       prefetch en idle, fondos responsive.
+Vue 3 ── componentes reutilizables en src/components/*.vue
+         (la ruta fiel no los necesita: no se descargan)
 ```
 
 Decisiones clave:
 
 | Decisión | Por qué |
 |---|---|
-| `output: 'static'`, 152 rutas prerenderizadas | Cero SSR, cero servidor: HTML desde CDN |
-| Vue solo en islas (`client:idle` / `client:visible`) | Sin JS innecesario; lo estático no se hidrata |
-| Three.js en chunk propio con `dynamic import` | 190 KB gzip que la home **nunca** descarga |
-| GLB tras idle, con fallback a artwork oficial | La ficha es útil antes de que llegue el 3D |
-| Datos del mapa separados de los datos completos | La home no parsea descripciones ni ataques |
-| Sin fuentes externas | Cero FOUT, cero peticiones bloqueantes |
-| Presupuesto de bundle en CI (`npm run budget`) | El rendimiento no depende de la buena voluntad |
+| `output: 'static'`, 152 rutas prerenderizadas | HTML desde CDN, cero SSR |
+| Markup prerenderizado, sin hidratación en la ruta fiel | Vue solo montaba un `v-html`: 92 KB y un paso de hidratación ahorrados |
+| Three/GLTF/app-2/app-3 lazy (intent + vuelo) | ~1 MB de JS que la home no descarga ni parsea |
+| JS fiel minificado en prebuild (terser) | app-3 303→129 KB, GLTFLoader 103→42 KB, globales intactos |
+| Imágenes responsive generadas (sharp) | Mapa LCP 666→199/365 KB, fondos y artwork en WebP a su tamaño |
+| Hoja de sprites de pines | 151 peticiones externas → 1 imagen de 264 KB |
+| Fuentes auto-hospedadas (Fontsource) | Cero CSS bloqueante de Google Fonts |
+| Presupuesto en `npm run budget` | El rendimiento no depende de la buena voluntad |
 
 ## Rendimiento medido
 
-Lighthouse (móvil, throttling por defecto) sobre el build de producción
-servido en local, sin compresión gzip ni caché del servidor estático de
-prueba — en Vercel, con Brotli y caché inmutable, debe mejorar:
+Detalle completo y metodología en [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Resumen (antes → después, red real en Chrome; Lighthouse local con
+brotli, throttling por defecto, WebGL por software — ver la nota de
+honestidad en el doc):
 
-| Ruta | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `/` (mapa) | **97** | 100 | 96 | 100 | 2,0 s | 0 | 160 ms |
-| `/pokemon/25/` (ficha) | **95** | 100 | 96 | 100 | 2,0 s | 0,035 | 230 ms |
+| Ruta | Peticiones | Bytes | Lighthouse Perf | LCP |
+|---|---:|---:|---:|---:|
+| Home móvil | 148 → **12** | 3.604 → **904 KB** | 33 → **63** | 14,4 → **0,9 s** |
+| Home desktop | 212 → **12** | 3.653 → **1.070 KB** | 43 → **60** | 3,3 → **0,3 s** |
+| Ficha 25 móvil | 180 → **76** | 5.203 → **2.797 KB** | 31 → 31* | 45,3 → **31,5 s** |
+| Ficha 25 desktop | 234 → **76** | 5.259 → **3.076 KB** | 29 → 21* | 29,5 → **28,2 s** |
 
-Presupuestos verificados en cada build (`npm run budget`):
-
-- JS inicial sin Three: **47,7 KB gzip** (techo 88 KB)
-- Three.js lazy, solo ficha: **189,5 KB gzip** (techo 254 KB)
-- 151/151 fichas prerenderizadas; la home no referencia Three.js
-
-> Honestidad: no es un 100 fabricado. El LCP local está limitado por el
-> servidor de prueba sin compresión y por los sprites externos de
-> PokeAPI; el siguiente paso para acercarse al 100 es auto-hospedar
-> sprites/artwork optimizados y medir ya sobre el despliegue real.
+* En el entorno de auditoría el 3D se renderiza por CPU
+(SwiftShader) y el TBT de la ficha mide eso, no un móvil real.
+No es un 100 fabricado: queda el CSS fiel entero (33 KB gzip),
+Three.js como suelo de la ficha y assets externos de PokeAPI.
 
 ## Arranque
 

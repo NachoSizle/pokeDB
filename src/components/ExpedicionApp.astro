@@ -1,0 +1,151 @@
+---
+/**
+ * Expedición fiel, optimizada sin tocar la experiencia:
+ * - El markup exacto se prerenderiza en el HTML (antes lo
+ *   inyectaba Vue tras hidratar: la home pagaba Vue + cliente
+ *   + componente solo para montar un v-html y cargar scripts).
+ * - Solo app-1 (mapa/búsqueda/radar/diario) carga al inicio.
+ * - Three.js + GLTFLoader + app-2/app-3 (ficha 3D, ataques,
+ *   captura) se descargan al primer intent (hover/toque en un
+ *   pin, radar, equipo, búsqueda) o en idle, y se ejecutan al
+ *   volar a una especie. En la home nunca se parsean.
+ * - En /pokemon/<id>/ todo va con defer en paralelo (el
+ *   navegador descarga a la vez y ejecuta en orden).
+ * Los scripts son los fieles minificados en prebuild
+ * (scripts/optimize-assets.mjs); ?v= versiona la caché
+ * inmutable de /expedicion/ — súbelo al cambiarlos.
+ */
+import markup from '../expedicion/markup.html?raw';
+
+interface Props { initialId?: number }
+const { initialId } = Astro.props;
+const V = 'perf-1';
+---
+<div set:html={markup} />
+<script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
+{initialId && (
+  <>
+    <script is:inline defer src={`/expedicion/three.js?v=${V}`}></script>
+    <script is:inline defer src={`/expedicion/gltf-loader.min.js?v=${V}`}></script>
+    <script is:inline defer src={`/expedicion/app-2.min.js?v=${V}`}></script>
+    <script is:inline defer src={`/expedicion/app-3.min.js?v=${V}`}></script>
+  </>
+)}
+<script define:vars={{ V, initialId }}>
+  // DOMContentLoaded: los defer (app-1 y, en ficha, el hábitat)
+  // ya se ejecutaron en orden cuando esto corre.
+  document.addEventListener('DOMContentLoaded', function () {
+    var HABITAT = [
+      '/expedicion/three.js?v=' + V,
+      '/expedicion/gltf-loader.min.js?v=' + V,
+      '/expedicion/app-2.min.js?v=' + V,
+      '/expedicion/app-3.min.js?v=' + V,
+    ];
+    var habitatReady = !!window.HabStage;
+    var habitatPromise = null;
+
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false; // descarga en paralelo, ejecución en orden
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('No se pudo cargar ' + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    function ensureHabitat() {
+      if (habitatReady) return Promise.resolve();
+      if (!habitatPromise) {
+        habitatPromise = Promise.all(HABITAT.map(loadScript)).then(function () {
+          habitatReady = true;
+        });
+      }
+      return habitatPromise;
+    }
+    // Prefetch = solo descarga (sin parsear) al primer intent.
+    var prefetched = false;
+    function prefetchHabitat() {
+      if (prefetched || habitatReady || habitatPromise) return;
+      prefetched = true;
+      HABITAT.forEach(function (src) {
+        var l = document.createElement('link');
+        l.rel = 'prefetch';
+        l.as = 'script';
+        l.href = src;
+        document.head.appendChild(l);
+      });
+    }
+    if (!initialId) {
+      var intent = function () { prefetchHabitat(); };
+      document.addEventListener('pointerover', function (e) {
+        if (e.target.closest && e.target.closest('.map-pin,[data-drawer-btn="radar"],[data-drawer-btn="team"]')) intent();
+      }, { passive: true });
+      document.addEventListener('touchstart', intent, { passive: true, once: true });
+      document.addEventListener('focusin', intent, { once: true });
+      var conn = navigator.connection;
+      if (!conn || (!conn.saveData && !/2g/.test(conn.effectiveType || ''))) {
+        if (window.requestIdleCallback) requestIdleCallback(prefetchHabitat, { timeout: 8000 });
+        else setTimeout(prefetchHabitat, 6000);
+      }
+    }
+
+    // Fondos de hábitat responsive + artwork fiel en WebP:
+    // mismas imágenes, variante según viewport/DPR.
+    if (window.envFor) {
+      var origEnvFor = window.envFor;
+      window.envFor = function (p) {
+        var src = origEnvFor(p);
+        var w = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1400 ? 1280 : 1920;
+        return src
+          .replace('/scene/env-', '/scene/opt/env-')
+          .replace('/scene/faithful/bd47570cb0282927.webp', '/scene/opt/bd47570cb0282927-' + w + '.webp')
+          .replace(/(\/scene\/opt\/env-[a-z]+)\.webp$/, '$1-' + w + '.webp');
+      };
+    }
+    if (window.DATA) {
+      window.DATA.forEach(function (p) {
+        if (p.img && p.img.indexOf('/scene/faithful/') === 0) {
+          p.img = p.img.replace('/scene/faithful/', '/scene/opt/').replace(/\.png$/, '.webp');
+        }
+      });
+    }
+
+    // El vuelo (1,15 s) da tiempo a descargar el hábitat; la
+    // apertura espera solo si aún no llegó (red lenta).
+    if (window.flyToPokemon) {
+      var origFly = window.flyToPokemon;
+      window.flyToPokemon = function () {
+        ensureHabitat();
+        return origFly.apply(this, arguments);
+      };
+    }
+    if (window.openHabitat) {
+      var origOpen = window.openHabitat;
+      window.openHabitat = function () {
+        if (habitatReady) return origOpen.apply(this, arguments);
+        var self = this, args = arguments;
+        return ensureHabitat().then(function () { return origOpen.apply(self, args); });
+      };
+    }
+    if (window.renderDetail) {
+      var origDetail = window.renderDetail;
+      window.renderDetail = function () {
+        var r = origDetail.apply(this, arguments);
+        if (!habitatReady) {
+          ensureHabitat().then(function () {
+            if (window.DemoStage && window.selPoke) window.DemoStage.setPokemon(window.selPoke());
+          });
+        }
+        return r;
+      };
+    }
+
+    if (initialId) {
+      setTimeout(function () {
+        if (window.selectPokemon) window.selectPokemon(initialId);
+        setTimeout(function () { if (window.openHabitat) window.openHabitat(); }, 650);
+      }, 350);
+    }
+  });
+</script>
