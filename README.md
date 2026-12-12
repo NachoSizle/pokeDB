@@ -1,376 +1,163 @@
 <div align="center">
 
-# 🎮 PokeDB
+# PokéDB · Expedición
 
-![PokeDB Banner](https://raw.githubusercontent.com/NachoSizle/pokeDB/main/public/logo.webp)
+**Los 151 Pokémon de Kanto en un mapa vivo, con modelo 3D de Pokémon GO en cada ficha.**
 
-**Pokédex moderna con paginación secuencial, búsqueda avanzada y Lighthouse 100/100**
+[![Astro](https://img.shields.io/badge/Astro-SSG-ff5d01?logo=astro&logoColor=white)](https://astro.build)
+[![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Three.js](https://img.shields.io/badge/Three.js-lazy-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
+[![Lighthouse](https://img.shields.io/badge/Lighthouse-97%20home%20%C2%B7%2095%20ficha-0cce6b)](#rendimiento-medido)
 
-[![Astro](https://img.shields.io/badge/Astro-v5.12.8-FF5D01?style=flat&logo=astro&logoColor=white)](https://astro.build)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100-00C853?style=flat&logo=lighthouse&logoColor=white)](https://pagespeed.web.dev/)
-[![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://pokedb-astro.vercel.app)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-
-[🚀 **Demo en Vivo**](https://pokedb-astro.vercel.app) • [📚 **Documentación**](#-características-principales) • [🛠️ **Instalación**](#-instalación-local)
+[Demo](https://pokedb-astro.vercel.app) · [Modelos 3D](docs/MODELS.md) · [Arquitectura](#arquitectura)
 
 </div>
 
 ---
 
-## 📖 **Descripción**
+## Qué es Expedición
 
-**PokeDB** es una Pokédex moderna construida con **Astro v5** que demuestra el poder de la **paginación optimizada** y **performance perfecta**. Combina una interfaz elegante con funcionalidades robustas y Lighthouse Score 100/100.
+No es una rejilla de tarjetas. Es una expedición por Kanto:
 
-## 🎯 **Características Principales**
+- 🗺️ **Mapa vivo de Kanto** (mundo 2560×1707) con los 151 Pokémon en su
+  hábitat canónico, pan + zoom + pinch, retícula de selección y vuelo a
+  cada especie. Kanto entero visible de un vistazo.
+- 🔎 **Búsqueda y filtro por tipo** sin bloquear el mapa: lo que no
+  coincide se atenúa, nunca desaparece el mundo.
+- 📡 **Poké Radar** de hierba alta: señales que convergen, cadena de
+  encuentros y salto directo a la especie.
+- 📓 **Diario de a bordo y equipo** (máx. 6) persistentes en el navegador,
+  con la misma clave `pokedb-diario-v1` de la propuesta original.
+- 🌅 **Ciclo solar** automático según la hora del navegador
+  (amanecer / día / atardecer / noche), con override en Configuración.
+- 🧬 **Ficha por especie** — Resumen, Combate, Defensa y Evolución
+  (esta última solo si la especie evoluciona) — con descripción en
+  español, stats, escala real junto a un entrenador de 1,7 m, ataques
+  característicos jugables con PP, debilidades/resistencias y cadena
+  evolutiva navegable.
+- 🎮 **Modelo 3D de Pokémon GO como protagonista**, regular y shiny real,
+  orbitable, con captura al equipo. Los sprites 2D quedan para
+  miniaturas (evoluciones, equipo, pines).
 
-- ⚡ **Paginación Secuencial** → Carga progresiva de 12 Pokémon por página (1-12, 13-24, 25-36...)
-- 🔍 **Búsqueda Avanzada** → Modal con filtros múltiples: nombre, tipos, estadísticas y HP
-- 🏷️ **Sistema de Tags** → Selector de tipos con badges coloridos y eliminación individual
-- 🚀 **Performance Perfecta** → Lighthouse 100/100 en Accesibilidad y Performance Desktop
-- 📱 **Modal Responsivo** → HTML Dialog nativo con diseño adaptive móvil/desktop
-- 🎨 **UI Moderna** → Gradientes, animaciones y sistema de colores por tipo
-- 🖼️ **Optimización de Imágenes** → Astro Image para sprites con lazy loading y WebP
-- 🌐 **151 Pokémon** → Datos completos de la primera generación con sprites oficiales
+## Los modelos: validados uno a uno
 
----
+Los 302 GLB (151 regular + 151 shiny) son los modelos de **Pokémon GO**,
+revisados y corregidos **especie a especie en la ficha real** hasta el
+«ready» de las 151: ojos y boca desde el atlas de expresiones de la
+fuente, opacidad real en píxel, escala y reposo sobre la placa, shiny
+de los bundles oficiales (nunca un filtro de color), llamas que se
+comportan como fuego y cuerpo entero centrado también al orbitar.
 
-## ⚡ **Sistema de Paginación**
+Viven versionados en este repo como base64 troceado en `assets-src/`
+(18 trozos) y se decodifican a `public/models/` + `public/scene/` en
+`prebuild`, con verificación sha256 del paquete y de cada archivo:
+Vercel los sirve del mismo dominio con caché inmutable y URL
+versionada `?v=pipeline-20`, sin Git LFS ni CDN externo. Inventario sha256 en
+`docs/assets-manifest.json`. Detalle y reglas en
+[docs/MODELS.md](docs/MODELS.md).
 
-### 🔄 **Carga Progresiva Optimizada**
-
-| Acción | Pokémon Mostrados | Comportamiento |
-|--------|-------------------|----------------|
-| **Carga Inicial** | 1-12 | SSR con getAllPokemon() ordenado por ID |
-| **Click "Cargar más"** | 13-24 | Fetch a /api/search con ordenamiento por ID |
-| **Segundo Click** | 25-36 | Array slice(24, 36) del dataset completo |
-| **Último Lote** | 145-151 | Botón se oculta automáticamente |
-
-### 🎯 **Optimizaciones de Performance**
-- 📦 **Carga Inicial**: Solo 12 Pokémon via SSR para First Contentful Paint rápido
-- 🔄 **Fetch Único**: Una sola petición carga todos los 151 Pokémon ordenados
-- 📱 **DOM Progresivo**: insertAdjacentHTML para agregar sin re-renderizar
-- 🎪 **Animaciones**: slideInUp CSS para nuevas tarjetas
-- ♿ **Accesibilidad**: aria-label dinámico con conteo actualizado
-
-### ⚡ **Paginación Optimizada - Código Principal**
-
-```typescript
-// PokemonList.astro - Paginación secuencial
-if (showInitialLoad && pokemons.length === 0) {
-  const { getAllPokemon } = await import('../services/pokemonDB');
-  const allPokemons = await getAllPokemon();
-  pokemons = allPokemons.sort((a, b) => a.id - b.id).slice(0, pageSize);
-}
-
-// Script de paginación frontend
-async function loadMorePokemon() {
-  if (allPokemon.length === 0) {
-    const response = await fetch('/api/search');
-    const data = await response.json();
-    allPokemon = data.results.sort((a, b) => a.id - b.id);
-  }
-  
-  const startIndex = currentPageIndex * pageSize;
-  const endIndex = startIndex + pageSize;
-  const newPokemon = allPokemon.slice(startIndex, endIndex);
-  // Agregar al DOM con insertAdjacentHTML...
-}
-```
-
-### � **API Endpoint - Ordenamiento Garantizado**
-
-```typescript
-// /api/search.ts - Lógica de ordenamiento
-if (name || selectedTypes.length > 0 || hasFilters) {
-  filteredPokemon.sort((a, b) => b.totalStats - a.totalStats); // Por poder
-} else {
-  filteredPokemon.sort((a, b) => a.id - b.id); // Por ID secuencial
-}
-```
-
----
-
-## 🔍 **Búsqueda Avanzada**
-
-### 🎛️ **Filtros Disponibles**
-
-| Filtro | Tipo | Funcionalidad |
-|--------|------|---------------|
-| **Nombre** | Texto | Búsqueda parcial insensible a mayúsculas |
-| **Tipos** | Multi-select | Tags coloridos con eliminación individual |
-| **Poder Total** | Rango | Slider dual para estadísticas combinadas |
-| **HP** | Rango | Control de puntos de vida mínimos/máximos |
-
-### 🎨 **Sistema de Colores por Tipo**
-- 🔥 **Fire**: Rojo - 💧 **Water**: Azul - ⚡ **Electric**: Amarillo
-- 🌿 **Grass**: Verde - 👻 **Ghost**: Índigo - 🧚 **Fairy**: Rosa
-- *... y 12 tipos más con colores únicos*
-
-### 🎮 **Uso del Modal de Búsqueda**
-
-1. **Abrir Modal**: Click en "Búsqueda Avanzada" en la homepage
-2. **Filtrar por Tipos**: 
-   - Click en "Selecciona tipos de Pokémon..."
-   - Selecciona tipos del dropdown (aparecen como tags coloridos)
-   - Click en "×" para eliminar un tipo específico
-3. **Filtros de Estadísticas**:
-   - **Poder Total**: Arrastra sliders para rango 0-800
-   - **HP**: Controla puntos de vida 0-255
-   - **Nombre**: Búsqueda de texto parcial
-4. **Realizar Búsqueda**: Click en "🔍 Buscar Pokémon"
-5. **Limpiar**: Click en "🧹 Limpiar Filtros" para resetear
-
----
-
-## 🏗️ **Arquitectura Técnica**
-
-<table>
-<tr>
-<td width="50%">
-
-### 🚀 **Frontend Performance**
-- **Astro v5.12.8** - Framework principal con Islands
-- **Paginación Progresiva** - Carga secuencial 12x12 Pokémon
-- **Tailwind CSS v4** - Diseño utility-first responsivo
-- **TypeScript** - Tipado completo y robusto
-- **HTML Dialog** - Modal nativo sin dependencias
-- **Vanilla JavaScript** - Máxima compatibilidad y rendimiento
-
-</td>
-<td width="50%">
-
-### 🗄️ **Backend & API**
-- **pokemonDB.ts** - Servicio de datos optimizado
-- **Fetch con Cache** - Una petición, múltiples paginaciones
-- **Ordenamiento por ID** - Secuencia 1,2,3...151 garantizada
-- **API Endpoints** - /api/search para búsqueda y listado
-- **PokéAPI** - Datos oficiales de Pokémon
-- **Vercel Functions** - Deploy serverless optimizado
-
-</td>
-</tr>
-</table>
-
-### 📊 **Comparativa de Rendimiento**
-
-| Ruta | Tipo | Tiempo de Carga | SEO | Funcionalidad |
-|------|------|-----------------|-----|---------------|
-| `/` | Estática (SSG) | ~100ms | ⭐⭐⭐⭐⭐ | Grid completo + Modal |
-| `/pokemon/[id]` | SSR | ~300ms | ⭐⭐⭐⭐ | Detalles dinámicos |
-| `/api/search` | API | ~200ms | N/A | Búsqueda en tiempo real |
-
----
-
-##  **Estructura del Proyecto**
+## Arquitectura
 
 ```
-pokeDB/
-├── db/
-│   ├── config.ts          # 🗄️ Esquema AstroDB con índices
-│   └── seed.ts            # 🌱 Población de 151 Pokémon desde PokéAPI
-├── src/
-│   ├── components/
-│   │   ├── PokemonCard.astro     # 🃏 Tarjeta individual
-│   │   └── PokemonList.astro     # 📋 Grid de Pokémon
-│   ├── layouts/
-│   │   └── MainLayout.astro      # 🏗️ Layout principal
-│   ├── pages/
-│   │   ├── index.astro           # 🏠 Homepage con modal de búsqueda
-│   │   ├── pokemon/
-│   │   │   └── [id].astro        # 📄 Páginas de detalle SSR
-│   │   └── api/
-│   │       └── search.ts         # 🔍 API de búsqueda avanzada
-│   ├── services/
-│   │   ├── pokemon.ts            # ⚡ Cliente PokéAPI con caché
-│   │   └── pokemonDB.ts          # 🗄️ Operaciones de base de datos
-│   └── styles/
-│       └── global.css            # 🎨 Estilos globales
-├── astro.config.mjs              # ⚙️ Configuración Astro + AstroDB
-├── tailwind.config.mjs           # 🎨 Configuración Tailwind v4
-└── vercel.json                   # 🚀 Configuración Vercel
+Astro (SSG) ── páginas estáticas rápidas
+ ├─ /                  mapa de Kanto (isla Vue, client:idle)
+ └─ /pokemon/<id>/     151 fichas prerenderizadas en build
+        ├─ ModelViewer.vue   Three.js + GLB, dynamic import, solo en ficha
+        └─ FichaTabs.vue     Resumen / Combate / Defensa / Evolución
+
+Vue 3 ── solo componentes interactivos reutilizables (islas)
+ ├─ KantoMap · ModelViewer · FichaTabs
+ ├─ TypeBadge · StatBars · EvolutionChain
+ └─ lib/store.ts  diario/equipo + ciclo solar (reactive, localStorage)
+
+Datos tipados en src/data/ (151 especies, zonas, ciudades, tipos,
+registro de modelos) — la home solo carga el subconjunto ligero del mapa.
 ```
 
-### 🛣️ **Rutas y Funcionalidades**
+Decisiones clave:
 
-| Ruta | Tipo | Descripción |
-|------|------|-------------|
-| `/` | SSG | Homepage con grid completo + modal búsqueda |
-| `/pokemon/[id]` | SSR | Página detalle con estadísticas y tipos |
-| `/api/search` | API | Endpoint búsqueda con filtros múltiples |
+| Decisión | Por qué |
+|---|---|
+| `output: 'static'`, 152 rutas prerenderizadas | Cero SSR, cero servidor: HTML desde CDN |
+| Vue solo en islas (`client:idle` / `client:visible`) | Sin JS innecesario; lo estático no se hidrata |
+| Three.js en chunk propio con `dynamic import` | 190 KB gzip que la home **nunca** descarga |
+| GLB tras idle, con fallback a artwork oficial | La ficha es útil antes de que llegue el 3D |
+| Datos del mapa separados de los datos completos | La home no parsea descripciones ni ataques |
+| Sin fuentes externas | Cero FOUT, cero peticiones bloqueantes |
+| Presupuesto de bundle en CI (`npm run budget`) | El rendimiento no depende de la buena voluntad |
 
----
+## Rendimiento medido
 
-## 🚀 **Instalación Local**
+Lighthouse (móvil, throttling por defecto) sobre el build de producción
+servido en local, sin compresión gzip ni caché del servidor estático de
+prueba — en Vercel, con Brotli y caché inmutable, debe mejorar:
 
-### 📋 **Requisitos Previos**
-- **Node.js** ≥ 20.0.0
-- **Bun** (recomendado) o npm
-- **Git** y cuenta GitHub
+| Ruta | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `/` (mapa) | **97** | 100 | 96 | 100 | 2,0 s | 0 | 160 ms |
+| `/pokemon/25/` (ficha) | **95** | 100 | 96 | 100 | 2,0 s | 0,035 | 230 ms |
 
-### 1️⃣ **Clonar el Repositorio**
+Presupuestos verificados en cada build (`npm run budget`):
+
+- JS inicial sin Three: **47,7 KB gzip** (techo 88 KB)
+- Three.js lazy, solo ficha: **189,5 KB gzip** (techo 254 KB)
+- 151/151 fichas prerenderizadas; la home no referencia Three.js
+
+> Honestidad: no es un 100 fabricado. El LCP local está limitado por el
+> servidor de prueba sin compresión y por los sprites externos de
+> PokeAPI; el siguiente paso para acercarse al 100 es auto-hospedar
+> sprites/artwork optimizados y medir ya sobre el despliegue real.
+
+## Arranque
 
 ```bash
-git clone https://github.com/NachoSizle/pokeDB.git
-cd pokeDB
+npm install
+npm run dev        # desarrollo
+npm run build      # 152 páginas estáticas en dist/
+npm run preview    # servir el build
+npm run check      # astro check + vue-tsc (TypeScript strict)
+npm test           # datos: 151 especies, evoluciones, registro de modelos
+npm run budget     # presupuestos de bundle + fichas prerenderizadas
+npm run lighthouse # Lighthouse local (requiere Chrome + lighthouse)
 ```
 
-### 2️⃣ **Instalar Dependencias**
+Modelos 3D y escena (se decodifican solos en `prebuild`):
 
 ```bash
-bun install
-# o npm install
+npm run assets:decode            # assets-src/ -> public/, verificado
+node scripts/verify-assets.mjs   # 370 archivos, 302 GLB, sha256
+# o apunta los modelos a un CDN externo:
+PUBLIC_MODEL_BASE_URL=https://tu-cdn.example npm run build
 ```
 
-### 3️⃣ **Desarrollo Local**
+## Despliegue
 
-```bash
-# Iniciar servidor de desarrollo
-bun run dev
+Pensado para **Vercel** (sitio estático): `vercel.json` ya fija caché
+inmutable para `/_assets/`, `/models/` y `/scene/`, y cabeceras de seguridad
+básicas. Cualquier hosting estático sirve igual: sube `dist/` y los
+modelos según [docs/MODELS.md](docs/MODELS.md).
 
-# Build para producción
-bun run build
+## Estructura
 
-# Vista previa del build
-bun run preview
+```
+src/
+  pages/        index.astro · pokemon/[id].astro (×151 en build)
+  layouts/      BaseLayout.astro (SEO, OG, preconnect)
+  components/   KantoMap · ModelViewer · FichaTabs · TypeBadge ·
+                StatBars · EvolutionChain   (Vue 3, reutilizables)
+  lib/          types.ts · data.ts · light.ts · store.ts
+  data/         pokedb.json · map-pokemon.json · cities.json ·
+                type-chart.json · model-pipeline.json
+  styles/       global.css (sistema visual Expedición)
+scripts/        bundle-budget · lighthouse · sync-models
+tests/          integridad de datos
+docs/           MODELS.md — pipeline y estrategia de assets
 ```
 
-### 🎯 **URLs de Desarrollo**
+## Créditos y aviso
 
-- **Homepage**: `http://localhost:4321/`
-- **Búsqueda**: Click en "Búsqueda Avanzada"
-- **Detalle**: `http://localhost:4321/pokemon/25` (Pikachu)
-- **API**: `http://localhost:4321/api/search?name=pikachu`
-
----
-
-## 🛠️ **Scripts Disponibles**
-
-```bash
-# 🚀 Desarrollo
-bun run dev              # Servidor de desarrollo
-bun run build            # Build para producción  
-bun run preview          # Vista previa del build
-
-# 🔍 Debugging
-bun run astro check      # Verificar tipos TypeScript
-bun run astro --help     # Ayuda de comandos Astro
-```
-
----
-
-## ☁️ **Despliegue en Vercel**
-
-### 🔄 **Deploy Automático**
-
-1. **Push a GitHub**
-   ```bash
-   git add .
-   git commit -m "feat: optimizaciones completas �"
-   git push origin main
-   ```
-
-2. **Conectar con Vercel**
-   - Ve a [Vercel Dashboard](https://vercel.com/dashboard)
-   - Click "Add New..." → "Project"
-   - Importa tu repositorio `pokeDB`
-
-3. **Deploy Automático**
-   - Cada push a `main` triggerea deploy automático
-   - Build time: ~2-3 minutos
-   - ✅ URL live en segundos
-
-### 🎯 **URLs de Producción**
-
-- **Homepage**: https://pokedb-astro.vercel.app/
-- **Búsqueda**: Modal en homepage → "Búsqueda Avanzada"
-- **Detalle**: https://pokedb-astro.vercel.app/pokemon/25 (Pikachu)
-- **API Search**: https://pokedb-astro.vercel.app/api/search?name=charizard
-
----
-
-## � **Documentación Completa**
-
-- 📋 [Arquitectura Técnica](./docs/ARCHITECTURE.md) - Sistema modular y componentes
-- 🚀 [Performance & Lighthouse](./docs/PERFORMANCE.md) - Optimizaciones 100/100
-- 🔍 [Sistema de Búsqueda](./docs/SEARCH_SYSTEM.md) - Modal avanzado y filtros
-- 🌐 [Deploy en Vercel](./docs/VERCEL_MIGRATION.md) - Configuración production
-
----
-
-## 🎓 **Demo para Presentaciones**
-
-### 🎯 **Funcionalidades Destacadas**
-
-1. **🔍 Búsqueda Avanzada**
-   - Modal responsivo con filtros múltiples
-   - Tags coloridos por tipo de Pokémon
-   - Sliders de rango para estadísticas
-
-2. **⚡ Paginación Optimizada**
-   - Carga progresiva secuencial (1-12, 13-24, 25-36...)
-   - Una sola petición para todos los datos
-   - DOM progresivo sin re-renderizar
-
-3. **🎨 UI/UX Moderna**
-   - Diseño responsive mobile-first
-   - Animaciones fluidas y gradientes
-   - Sistema de colores por tipo
-
-4. **� Performance Perfecta**
-   - Lighthouse 100/100 en Accesibilidad
-   - Performance Desktop optimizado
-   - Carga inicial rápida con SSR
-
-### 📊 **Métricas de Demostración**
-- **Datos**: 151 Pokémon de la primera generación
-- **Tipos**: 18 tipos diferentes con colores únicos  
-- **Filtros**: 4 tipos de filtros combinables
-- **Resultados**: Búsqueda instantánea < 200ms
-
----
-
-## 🤝 **Contribución**
-
-¿Quieres contribuir? ¡Genial! 
-
-### 🔄 **Proceso**
-1. Fork el repositorio
-2. Crea una rama: `git checkout -b feature/nueva-funcionalidad`
-3. Commit tus cambios: `git commit -m 'feat: nueva funcionalidad'`
-4. Push a la rama: `git push origin feature/nueva-funcionalidad`
-5. Abre un Pull Request
-
-### 🎯 **Ideas para Contribuir**
-- 🔍 Más filtros de búsqueda (región, generación)
-- 🎨 Temas de color personalizables
-- 📊 Comparador de Pokémon
-- 🌍 Internacionalización (i18n)
-
----
-
-## 📄 **Licencia**
-
-**MIT License** - Consulta el archivo [LICENSE](LICENSE) para detalles.
-
----
-
-## 👨‍💻 **Autor**
-
-**NachoSizle** - *Desarrollo Full Stack*
-
-- GitHub: [@NachoSizle](https://github.com/NachoSizle)
-- LinkedIn: [Nacho Martínez](https://www.linkedin.com/in/nacho-marmo/)
-
----
-
-<div align="center">
-
-### ⭐ **¡Si te gusta el proyecto, deja una estrella!** ⭐
-
-**Construido con ❤️ usando Astro, TypeScript y Tailwind CSS**
-
-[🚀 Ver Demo](https://pokedb-astro.vercel.app) • [📖 Documentación](https://github.com/NachoSizle/pokeDB#readme) • [🐛 Reportar Bug](https://github.com/NachoSizle/pokeDB/issues)
-
-</div>
-
+Proyecto personal sin ánimo de lucro. Pokémon y los modelos de Pokémon GO
+pertenecen a Nintendo / Creatures Inc. / GAME FREAK inc. / Niantic.
+Datos y sprites 2D vía [PokeAPI](https://pokeapi.co). Este proyecto no
+está afiliado ni respaldado por ninguna de esas compañías.

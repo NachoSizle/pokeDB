@@ -1,0 +1,3 @@
+# Assets binarios: base64 troceado en assets-src/, decodificado en prebuild.
+# No usar Git LFS: el conector de subida solo admite texto UTF-8.
+assets-src/*.b64.part* text eol=lf
