@@ -1,11 +1,41 @@
 ---
 import '@/styles/expedicion.css';
+// Fuentes auto-hospedadas (mismas Archivo + IBM Plex Mono de
+// Google Fonts, subset latin/latin-ext woff2 vía Fontsource):
+// cero orígenes externos, cero CSS bloqueante de terceros.
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import archivoLatinExt from '@fontsource-variable/archivo/files/archivo-latin-ext-wght-normal.woff2?url';
+import plex400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import plex500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+import plex600 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url';
+import plex700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?url';
+import plex400Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2?url';
+import plex500Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2?url';
+import plex600Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-600-normal.woff2?url';
+import plex700Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-700-normal.woff2?url';
 interface Props { title?: string; description?: string }
 const {
   title = 'PokéDB — Atlas de Kanto · Las 151 especies localizadas',
   description = 'Expedición: recorre Kanto, encuentra a los 151 Pokémon de la primera generación en su hábitat, usa el Poké Radar y abre fichas con modelo 3D de Pokémon GO.',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const LATIN =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const LATIN_EXT =
+  'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+const fontCss = `
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;src:url(${archivoLatin}) format('woff2-variations');unicode-range:${LATIN}}
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;src:url(${archivoLatinExt}) format('woff2-variations');unicode-range:${LATIN_EXT}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url(${plex400}) format('woff2');unicode-range:${LATIN}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(${plex500}) format('woff2');unicode-range:${LATIN}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:600;src:url(${plex600}) format('woff2');unicode-range:${LATIN}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:700;src:url(${plex700}) format('woff2');unicode-range:${LATIN}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url(${plex400Ext}) format('woff2');unicode-range:${LATIN_EXT}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(${plex500Ext}) format('woff2');unicode-range:${LATIN_EXT}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:600;src:url(${plex600Ext}) format('woff2');unicode-range:${LATIN_EXT}}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:700;src:url(${plex700Ext}) format('woff2');unicode-range:${LATIN_EXT}}
+`;
 ---
 <!doctype html>
 <html lang="es">
@@ -21,10 +51,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:site_name" content="PokéDB Expedición" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" href="/scene/faithful/dc1df37f240e2002.webp" fetchpriority="high" />
+    {/* Artwork/cries/sprites animados siguen en PokeAPI (GitHub raw) */}
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <style set:html={fontCss}></style>
+    <link rel="preload" as="font" type="font/woff2" href={archivoLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={plex700} crossorigin />
+    {/* LCP: el mundo de Kanto, variante según viewport (antes se
+        precargaba un mapa de 1,1 MB que el CSS ya no usa). */}
+    <link rel="preload" as="image" href="/scene/opt/kanto-world-2048.webp" media="(max-width: 899px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/scene/opt/kanto-world-2992.webp" media="(min-width: 900px) and (max-width: 2199px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/scene/kanto-world.webp" media="(min-width: 2200px)" fetchpriority="high" />
   </head>
   <body>
     <slot />

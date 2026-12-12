@@ -1,44 +1,85 @@
 /**
- * Presupuesto de bundle: falla si el JS inicial crece sin control.
- * Three.js es un chunk lazy de ficha y tiene su propio techo;
- * nunca debe aparecer referenciado desde la home.
+ * Presupuesto de rendimiento: falla si el peso inicial crece.
+ * La home solo carga app-1 (mapa); Three.js/GLTF/app-2/app-3
+ * son lazy de ficha y nunca deben referenciarse desde la home.
+ * Techos fijados tras la optimización perf-1 (ver
+ * docs/PERFORMANCE.md) con un pequeño margen.
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
-const BUDGETS = { initialJsGzip: 90_000, threeGzip: 260_000, homeHtml: 160_000 };
+const BUDGETS = {
+  homeJsGzip: 60_000, // app-1.min.js
+  habitatJsGzip: 230_000, // three + gltf.min + app-2.min + app-3.min (lazy)
+  cssGzip: 40_000,
+  homeHtml: 60_000, // incluye markup SSR + loader inline
+  mapMobile: 260_000, // kanto-world-2048.webp (LCP móvil)
+  mapDesktop: 460_000, // kanto-world-2992.webp (LCP desktop)
+  pinSheet: 700_000, // 151 sprites en 1 imagen
+};
 
+async function size(rel) {
+  return stat(join(dist, rel)).then((s) => s.size).catch(() => 0);
+}
+async function gzipSize(rel) {
+  return readFile(join(dist, rel)).then((b) => gzipSync(b).length).catch(() => 0);
+}
 async function walk(dir) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) out.push(...await walk(p)); else out.push(p);
+    if (e.isDirectory()) out.push(...await walk(p));
+    else out.push(p);
   }
   return out;
 }
-const files = await walk(dist);
-const js = files.filter((f) => f.endsWith('.js'));
-let initial = 0, three = 0;
-for (const f of js) {
-  const gz = gzipSync(await readFile(f)).length;
-  console.log(`${f.replace(dist, '')}  gzip ${(gz / 1024).toFixed(1)} KB`);
-  if (/three/.test(f)) three += gz; else initial += gz;
-}
+
+const cssFiles = (await walk(join(dist, '_assets'))).filter((f) => f.endsWith('.css'));
+let cssGzip = 0;
+for (const f of cssFiles) cssGzip += gzipSync(await readFile(f)).length;
+
 const home = await readFile(join(dist, 'index.html'), 'utf8');
+const ficha = await readFile(join(dist, 'pokemon/25/index.html'), 'utf8');
+const habitatJs =
+  (await gzipSize('expedicion/three.js')) +
+  (await gzipSize('expedicion/gltf-loader.min.js')) +
+  (await gzipSize('expedicion/app-2.min.js')) +
+  (await gzipSize('expedicion/app-3.min.js'));
+
 const checks = [
-  ['JS inicial (sin Three) gzip', initial, BUDGETS.initialJsGzip],
-  ['Three.js lazy gzip', three, BUDGETS.threeGzip],
+  ['JS home (app-1.min) gzip', await gzipSize('expedicion/app-1.min.js'), BUDGETS.homeJsGzip],
+  ['JS hábitat lazy gzip', habitatJs, BUDGETS.habitatJsGzip],
+  ['CSS gzip', cssGzip, BUDGETS.cssGzip],
   ['HTML home', Buffer.byteLength(home), BUDGETS.homeHtml],
+  ['Mapa LCP móvil', await size('scene/opt/kanto-world-2048.webp'), BUDGETS.mapMobile],
+  ['Mapa LCP desktop', await size('scene/opt/kanto-world-2992.webp'), BUDGETS.mapDesktop],
+  ['Hoja de sprites pines', await size('scene/opt/pin-sprites.webp'), BUDGETS.pinSheet],
 ];
 let failed = false;
 for (const [name, value, budget] of checks) {
-  const ok = value <= budget;
+  const ok = value > 0 && value <= budget;
   if (!ok) failed = true;
   console.log(`${ok ? '✓' : '✗'} ${name}: ${(value / 1024).toFixed(1)} KB / ${(budget / 1024).toFixed(0)} KB`);
 }
-if (/three/i.test(home)) { console.error('✗ La home referencia Three.js: debe ser solo de ficha.'); failed = true; }
+// La home no debe cargar el hábitat 3D; la ficha sí, en paralelo.
+if (/expedicion\/(three|gltf-loader|app-2|app-3)/.test(home.replace(/prefetchHabitat|HABITAT[\s\S]*?\];/, '')) &&
+    /<script[^>]+src="\/expedicion\/(three|gltf-loader|app-2|app-3)/.test(home)) {
+  console.error('✗ La home carga scripts de hábitat: deben ser lazy.');
+  failed = true;
+} else {
+  console.log('✓ Home sin Three.js/GLTF/app-2/app-3 (lazy al volar)');
+}
+if (!/<script[^>]+src="\/expedicion\/three\.js/.test(ficha)) {
+  console.error('✗ La ficha no carga Three.js en paralelo.');
+  failed = true;
+}
+if (/fonts\.googleapis|fonts\.gstatic/.test(home)) {
+  console.error('✗ Fuentes externas: deben ser auto-hospedadas.');
+  failed = true;
+}
+const files = await walk(dist);
 const fichas = files.filter((f) => /pokemon\/\d+\/index\.html$/.test(f)).length;
 console.log(`Fichas prerenderizadas: ${fichas}/151`);
 if (fichas !== 151) failed = true;

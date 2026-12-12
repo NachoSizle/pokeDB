@@ -4,11 +4,13 @@ import vue from '@astrojs/vue';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * PokéDB Expedición — Astro SSG + Vue 3 islands.
+ * PokéDB Expedición — Astro SSG.
  * Every route is prerendered at build time (output: 'static'):
  * the home map and one static page per species (/pokemon/<id>/).
- * Vue only hydrates interactive islands; Three.js is code-split
- * and loaded lazily inside the ficha, never on the home page.
+ * The faithful experience markup is prerendered; its JS loads
+ * deferred/lazy (see src/components/ExpedicionApp.astro and
+ * docs/PERFORMANCE.md). Vue components remain available for
+ * reusable islands but the faithful route does not download Vue.
  */
 export default defineConfig({
   site: 'https://pokedb-astro.vercel.app',
