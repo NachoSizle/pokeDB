@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import vue from '@astrojs/vue';
 import sitemap from '@astrojs/sitemap';
 
 /**
@@ -9,14 +8,15 @@ import sitemap from '@astrojs/sitemap';
  * the home map and one static page per species (/pokemon/<id>/).
  * The faithful experience markup is prerendered; its JS loads
  * deferred/lazy (see src/components/ExpedicionApp.astro and
- * docs/PERFORMANCE.md). Vue components remain available for
- * reusable islands but the faithful route does not download Vue.
+ * docs/PERFORMANCE.md). No UI framework runtime is shipped:
+ * Vue was removed from the faithful route because it only
+ * mounted a v-html and hydrated nothing real (92 KB saved).
  */
 export default defineConfig({
   site: 'https://pokedb-astro.vercel.app',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [vue(), sitemap()],
+  integrations: [sitemap()],
   build: {
     format: 'directory',
     inlineStylesheets: 'auto',
@@ -38,7 +38,6 @@ export default defineConfig({
           // enter the initial bundle of any route.
           manualChunks(id) {
             if (id.includes('node_modules/three')) return 'three';
-            if (id.includes('node_modules/vue')) return 'vue';
           },
         },
       },
