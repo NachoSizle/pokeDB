@@ -1,1 +1,33 @@
-{"dependencies":{"@astrojs/sitemap":"^3.4.2","@astrojs/vue":"^5.1.0","astro":"^5.12.8","three":"^0.180.0","vue":"^3.5.18"},"devDependencies":{"@astrojs/check":"^0.9.4","@types/three":"^0.180.0","typescript":"^5.9.2","vue-tsc":"^3.0.4"},"engines":{"node":">=20"},"name":"pokedb-expedicion","private":true,"scripts":{"budget":"node scripts/bundle-budget.mjs","build":"astro build","check":"astro check && vue-tsc --noEmit -p tsconfig.vue.json","dev":"astro dev","lighthouse":"node scripts/lighthouse.mjs","preview":"astro preview","test":"node --test tests/*.test.mjs"},"type":"module","version":"2.0.0"}
+{
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.2",
+    "@astrojs/vue": "^5.1.0",
+    "astro": "^5.12.8",
+    "three": "^0.180.0",
+    "vue": "^3.5.18"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.2",
+    "vue-tsc": "^3.0.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "pokedb-expedicion",
+  "private": true,
+  "scripts": {
+    "budget": "node scripts/bundle-budget.mjs",
+    "build": "astro build",
+    "check": "astro check && vue-tsc --noEmit -p tsconfig.vue.json",
+    "dev": "astro dev",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs",
+    "prebuild": "node scripts/decode-assets.mjs",
+    "assets:decode": "node scripts/decode-assets.mjs"
+  },
+  "type": "module",
+  "version": "2.0.0"
+}

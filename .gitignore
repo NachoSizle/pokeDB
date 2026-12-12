@@ -3,6 +3,8 @@ dist/
 .astro/
 .env*
 !.env.example
-# Modelos y escena viven en Git LFS (ver .gitattributes y docs/MODELS.md).
+# Binarios generados en prebuild desde assets-src/ (ver docs/MODELS.md)
+public/models/
+public/scene/
 *.log
 .DS_Store

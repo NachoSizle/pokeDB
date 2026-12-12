@@ -49,9 +49,11 @@ fuente, opacidad real en píxel, escala y reposo sobre la placa, shiny
 de los bundles oficiales (nunca un filtro de color), llamas que se
 comportan como fuego y cuerpo entero centrado también al orbitar.
 
-Viven en **Git LFS** en este repo (`public/models/`, junto a la escena
-original en `public/scene/`): Vercel los sirve del mismo dominio con
-caché inmutable y URL versionada `?v=pipeline-20`. Inventario sha256 en
+Viven versionados en este repo como base64 troceado en `assets-src/`
+(18 trozos) y se decodifican a `public/models/` + `public/scene/` en
+`prebuild`, con verificación sha256 del paquete y de cada archivo:
+Vercel los sirve del mismo dominio con caché inmutable y URL
+versionada `?v=pipeline-20`, sin Git LFS ni CDN externo. Inventario sha256 en
 `docs/assets-manifest.json`. Detalle y reglas en
 [docs/MODELS.md](docs/MODELS.md).
 
@@ -120,9 +122,10 @@ npm run budget     # presupuestos de bundle + fichas prerenderizadas
 npm run lighthouse # Lighthouse local (requiere Chrome + lighthouse)
 ```
 
-Modelos 3D y escena (Git LFS; clona con `git lfs pull`):
+Modelos 3D y escena (se decodifican solos en `prebuild`):
 
 ```bash
+npm run assets:decode            # assets-src/ -> public/, verificado
 node scripts/verify-assets.mjs   # 370 archivos, 302 GLB, sha256
 # o apunta los modelos a un CDN externo:
 PUBLIC_MODEL_BASE_URL=https://tu-cdn.example npm run build
