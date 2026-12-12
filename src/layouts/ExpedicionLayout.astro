@@ -1,0 +1,32 @@
+---
+import '@/styles/expedicion.css';
+interface Props { title?: string; description?: string }
+const {
+  title = 'PokéDB — Atlas de Kanto · Las 151 especies localizadas',
+  description = 'Expedición: recorre Kanto, encuentra a los 151 Pokémon de la primera generación en su hábitat, usa el Poké Radar y abre fichas con modelo 3D de Pokémon GO.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PokéDB Expedición" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/scene/faithful/dc1df37f240e2002.webp" fetchpriority="high" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

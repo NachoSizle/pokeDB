@@ -1,20 +1,7 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import KantoMap from '@/components/KantoMap.vue';
-import { POKEMON } from '@/lib/data';
+import ExpedicionLayout from '@/layouts/ExpedicionLayout.astro';
+import ExpedicionApp from '@/components/ExpedicionApp.vue';
 ---
-<BaseLayout
-  title="PokéDB Expedición — Los 151 Pokémon en el mapa vivo de Kanto"
-  description="Expedición: recorre Kanto, encuentra a los 151 Pokémon de la primera generación en su hábitat, usa el Poké Radar y abre fichas con modelo 3D de Pokémon GO."
->
-  <!-- LCP estático: el titular se pinta sin esperar a Vue. -->
-  <h1 class="sr-only">PokéDB Expedición: los 151 Pokémon en el mapa de Kanto</h1>
-  <KantoMap client:idle />
-  <noscript>
-    <main style="padding:6rem 1.5rem;max-width:60rem;margin:auto">
-      <h2>Los 151 Pokémon</h2>
-      <ul>{POKEMON.map((p) => <li><a href={`/pokemon/${p.id}/`}>#{p.id} {p.name}</a> — {p.zoneName}</li>)}</ul>
-    </main>
-  </noscript>
-</BaseLayout>
-<style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<ExpedicionLayout>
+  <ExpedicionApp client:load />
+</ExpedicionLayout>
