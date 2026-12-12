@@ -1,53 +1,18 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import ModelViewer from '@/components/ModelViewer.vue';
-import FichaTabs from '@/components/FichaTabs.vue';
-import { POKEMON, artworkUrl } from '@/lib/data';
+import ExpedicionLayout from '@/layouts/ExpedicionLayout.astro';
+import ExpedicionApp from '@/components/ExpedicionApp.vue';
+import { POKEMON } from '@/lib/data';
 import type { Pokemon } from '@/lib/types';
 
-/** 151 fichas prerenderizadas en build: HTML estático, cero SSR. */
 export function getStaticPaths() {
   return POKEMON.map((pokemon) => ({ params: { id: String(pokemon.id) }, props: { pokemon } }));
 }
 interface Props { pokemon: Pokemon }
 const { pokemon: p } = Astro.props;
-const prev = p.id > 1 ? p.id - 1 : 151;
-const next = p.id < 151 ? p.id + 1 : 1;
-/** Fondo de hábitat original de la propuesta, por tipo principal. */
-const ENV: Record<string, string> = { Normal:'normal', Fuego:'fire', Agua:'water', 'Eléctrico':'storm', Planta:'forest', Hielo:'ice', Lucha:'fighting', Veneno:'poison', Tierra:'desert', Volador:'sky', 'Psíquico':'psychic', Bicho:'bug', Roca:'cave', Fantasma:'ghost', 'Dragón':'dragon', Acero:'steel', Hada:'fairy' };
-const env = ENV[p.types[0]] ?? 'cosmos';
 ---
-<BaseLayout
+<ExpedicionLayout
   title={`#${String(p.id).padStart(3, '0')} ${p.name} — PokéDB Expedición`}
   description={`${p.name}, ${p.category} de tipo ${p.types.join('/')}. ${p.description} Hábitat: ${p.zoneName}.`}
-  image={artworkUrl(p.id)}
 >
-  <link slot="head" rel="preload" as="image" href={artworkUrl(p.id)} fetchpriority="high" />
-  <main class="scene" data-type={p.types[0]} style={`--env:url(/scene/env-${env}.webp?v=pipeline-20)`}>
-    <nav class="top" aria-label="Navegación de ficha">
-      <a href="/">← Mapa de Kanto</a>
-      <span>
-        <a href={`/pokemon/${prev}/`} aria-label="Pokémon anterior">‹ {prev}</a>
-        <strong>{p.id} / 151</strong>
-        <a href={`/pokemon/${next}/`} aria-label="Pokémon siguiente">{next} ›</a>
-      </span>
-    </nav>
-    <p class="bignum" aria-hidden="true">{String(p.id).padStart(3, '0')}</p>
-    <ModelViewer client:visible pokemonId={p.id} name={p.name} />
-    <FichaTabs client:visible pokemon={p} />
-  </main>
-</BaseLayout>
-<style>
-  .scene { min-height: 100svh; padding: max(1rem, env(safe-area-inset-top)) clamp(.8rem, 4vw, 3rem) 3rem;
-    background:
-      linear-gradient(180deg, rgba(10,16,31,.42), rgba(10,16,31,.78) 62%, #0a101f),
-      var(--env) center / cover no-repeat,
-      linear-gradient(180deg, #16233f, #0d1526 55%, #0a101f); }
-  .top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; position: relative; z-index: 2; }
-  .top a { text-decoration: none; font-weight: 800; background: rgba(255,255,255,.1);
-    padding: .6rem 1rem; border-radius: 999px; display: inline-block; min-height: 44px; }
-  .top span { display: flex; gap: .6rem; align-items: center; }
-  .bignum { text-align: center; font-size: clamp(4.5rem, 14vw, 10rem); font-weight: 950; line-height: .9;
-    margin: .4rem 0 -1.2rem; color: rgba(244,236,216,.16); letter-spacing: -.04em; }
-  .scene :global(.ficha) { max-width: 880px; margin: 1.4rem auto 0; }
-</style>
+  <ExpedicionApp client:load initialId={p.id} />
+</ExpedicionLayout>

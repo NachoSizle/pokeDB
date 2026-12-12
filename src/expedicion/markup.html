@@ -1,0 +1,183 @@
+<div class="shell">
+  <header class="command" aria-label="Cabecera de la Pokédex">
+    <span class="brand">POKÉDB</span>
+    <div class="command-search" role="search">
+      <input id="demo-search" type="search" placeholder="Buscar… ej. char, 006, gengar" aria-label="Buscar en la Pokédex"/>
+      <span id="search-count" class="search-count" aria-live="polite"></span>
+    </div>
+    <span id="coord-readout" class="coord-readout" aria-hidden="true">Kanto · 151</span>
+    <nav class="command-nav" aria-label="Secciones de la Pokédex">
+      <button type="button" class="command-btn" data-drawer-btn="filters" aria-expanded="false" aria-controls="drawer-filters"><span>Filtros</span></button>
+      <button type="button" class="command-btn" data-drawer-btn="zones" aria-expanded="false" aria-controls="drawer-zones"><span>Zonas</span></button>
+      <button type="button" class="command-btn" data-drawer-btn="team" aria-expanded="false" aria-controls="drawer-team"><span>Equipo</span><b id="team-count" class="team-count">0/6</b></button>
+      <button type="button" class="command-btn" data-drawer-btn="radar" aria-expanded="false" aria-controls="drawer-radar"><span>Poké Radar</span></button>
+      <button type="button" class="command-btn" data-drawer-btn="config" aria-expanded="false" aria-controls="drawer-config"><span>Configuración</span></button>
+    </nav>
+  </header>
+
+  <div class="drawers">
+    <section class="drawer" id="drawer-filters" data-drawer="filters" hidden aria-label="Filtros de especies">
+      <div class="drawer-head"><h2>Filtros</h2><button type="button" class="drawer-close" data-close-drawer aria-label="Cerrar filtros">×</button></div>
+      <span class="config-label">Tipo</span>
+      <div class="filter-grid"><button data-filter="all" class="on" type="button">Todos</button><button data-filter="Normal" type="button">Normal</button><button data-filter="Fuego" type="button">Fuego</button><button data-filter="Agua" type="button">Agua</button><button data-filter="Planta" type="button">Planta</button><button data-filter="Eléctrico" type="button">Eléctrico</button><button data-filter="Hielo" type="button">Hielo</button><button data-filter="Lucha" type="button">Lucha</button><button data-filter="Veneno" type="button">Veneno</button><button data-filter="Tierra" type="button">Tierra</button><button data-filter="Volador" type="button">Volador</button><button data-filter="Psíquico" type="button">Psíquico</button><button data-filter="Bicho" type="button">Bicho</button><button data-filter="Roca" type="button">Roca</button><button data-filter="Fantasma" type="button">Fantasma</button><button data-filter="Dragón" type="button">Dragón</button><button data-filter="Siniestro" type="button">Siniestro</button><button data-filter="Acero" type="button">Acero</button><button data-filter="Hada" type="button">Hada</button></div>
+      <span class="config-label">Mostrar</span>
+      <div class="lens-row">
+        <button type="button" class="lens" data-extra-filter="unseen" aria-pressed="false">Solo no vistos</button>
+        <button type="button" class="lens" data-extra-filter="team" aria-pressed="false">Solo mi equipo</button>
+      </div>
+      <div class="mod-nav drawer-nav">
+        <button id="console-prev" type="button">‹ Anterior</button>
+        <span class="sel-pos" id="console-pos"></span>
+        <button id="console-next" type="button">Siguiente ›</button>
+      </div>
+    </section>
+
+    <section class="drawer" id="drawer-zones" data-drawer="zones" hidden aria-label="Zonas de Kanto">
+      <div class="drawer-head"><h2>Zonas de Kanto</h2><button type="button" class="drawer-close" data-close-drawer aria-label="Cerrar zonas">×</button></div>
+      <div class="stamp-grid zone-grid" id="stamp-grid"></div>
+    </section>
+
+    <section class="drawer drawer-team" id="drawer-team" data-drawer="team" hidden aria-label="Mi equipo Pokémon">
+      <div class="drawer-head"><h2>Equipo Pokémon</h2><button type="button" class="drawer-close" data-close-drawer aria-label="Cerrar equipo">×</button></div>
+      <div class="team-slots" id="team-slots"></div>
+    </section>
+
+    <section class="drawer drawer-radar" id="drawer-radar" data-drawer="radar" hidden aria-label="Poké Radar">
+      <div class="drawer-head"><h2>Poké Radar</h2><span class="radar-chain-wrap"><span class="radar-chain-pips" id="radar-chain-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="radar-chain" id="radar-chain">Cadena ×0</span></span><button type="button" class="drawer-close" data-close-drawer aria-label="Cerrar Poké Radar">×</button></div>
+      <button class="pokeradar" id="encounter-btn" type="button" aria-label="Usar el Poké Radar: la hierba alta tiembla y aparece un Pokémon salvaje">
+        <span class="radar-sky" aria-hidden="true"></span>
+        <span class="radar-treeline" aria-hidden="true"></span>
+        <span class="radar-rings-fx" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="grass-field" id="grass-field" aria-hidden="true">
+          <span class="grass-patch" data-patch="0"><i class="patch-alert">!</i><img alt="" draggable="false"/><span class="patch-signal"><i></i><i></i><i></i><i></i></span></span>
+          <span class="grass-patch" data-patch="1"><i class="patch-alert">!</i><img alt="" draggable="false"/><span class="patch-signal"><i></i><i></i><i></i><i></i></span></span>
+          <span class="grass-patch" data-patch="2"><i class="patch-alert">!</i><img alt="" draggable="false"/><span class="patch-signal"><i></i><i></i><i></i><i></i></span></span>
+          <span class="grass-patch" data-patch="3"><i class="patch-alert">!</i><img alt="" draggable="false"/><span class="patch-signal"><i></i><i></i><i></i><i></i></span></span>
+        </span>
+        <span class="radar-candidate-name" id="radar-label"></span>
+      </button>
+      <p class="radar-readout" id="radar-readout" aria-live="polite">La hierba está quieta.</p>
+      <div class="radar-actions">
+        <button class="sonar2-btn" id="radar-use-btn" type="button">Usar Poké Radar</button>
+        <button class="sonar2-btn radar-sonar" id="sonar2-btn" type="button">Sonar</button>
+      </div>
+    </section>
+
+    <section class="drawer" id="drawer-config" data-drawer="config" hidden aria-label="Configuración de la Pokédex">
+      <div class="drawer-head"><h2>Configuración</h2><button type="button" class="drawer-close" data-close-drawer aria-label="Cerrar configuración">×</button></div>
+      <span class="config-label">Lentes de campo</span>
+      <div class="lens-row">
+        <button type="button" class="lens on" data-layer="zones">◈ Lugares</button>
+        <button type="button" class="lens on" data-layer="route">⌁ Ruta</button>
+        <button type="button" class="lens on" data-layer="clouds">☁ Nubes</button>
+      </div>
+      <span class="config-label">Ciclo solar de Kanto</span>
+      <div class="solar-control" role="group" aria-label="Ciclo solar de Kanto">
+        <div class="solar-readout"><span class="solar-orb" id="solar-icon" aria-hidden="true"></span><div><b id="solar-title">Ciclo solar · Auto</b><small id="solar-sub">Según la hora de tu navegador</small></div></div>
+        <div class="solar-seg" id="solar-seg">
+          <button type="button" data-solar-mode="auto" class="on" aria-pressed="true">Auto</button>
+          <button type="button" data-solar-phase="dawn" aria-pressed="false">Amanecer</button>
+          <button type="button" data-solar-phase="day" aria-pressed="false">Día</button>
+          <button type="button" data-solar-phase="dusk" aria-pressed="false">Atardecer</button>
+          <button type="button" data-solar-phase="night" aria-pressed="false">Noche</button>
+        </div>
+      </div>
+      <span class="config-label">Mapa</span>
+      <div class="zoom-dial">
+        <button id="zoom-out2" type="button" aria-label="Alejar">−</button>
+        <button id="zoom-fit2" class="fit-btn" type="button">◎ Mapa completo</button>
+        <button id="zoom-in2" type="button" aria-label="Acercar">+</button>
+      </div>
+      <span class="config-label">Diario de a bordo</span>
+      <div class="config-journal">
+        <div class="prog-wrap">
+          <svg class="prog-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="prog-bg"/><circle cx="42" cy="42" r="34" class="prog-fg" id="prog-fg"/></svg>
+          <div class="prog-num"><b id="prog-count">0</b><span>/ 151</span></div>
+        </div>
+        <div class="journal-main">
+          <span class="mono" id="journal-line">Expedición lista.</span>
+          <p class="journal-saved" id="journal-saved">Guardado en este navegador</p>
+          <div class="visited-chips" id="journal-chips"></div>
+        </div>
+      </div>
+      <div class="config-diary">
+        <span id="config-diary-state">Tus encuentros se guardan en este navegador</span>
+        <button type="button" id="journal-reset" class="journal-reset">Reiniciar diario</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="map-frame themed">
+    <div class="map-viewport" id="map-viewport" tabindex="0" role="group" aria-label="Mapa de hábitats de Kanto con las 151 especies localizadas. Arrastra el territorio para desplazarte, usa la rueda o los botones para acercar y alejar hasta ver el mapa completo, toca una especie para volar hasta su hábitat, o usa las flechas y pulsa Intro para fijar la especie más cercana.">
+      <div class="map-world" id="map-world"><div class="map-extension" aria-hidden="true"></div><svg id="map-route" width="2560" height="1707" aria-hidden="true"></svg></div><div id="city-layer" aria-hidden="true"></div>
+      <div class="map-rays" aria-hidden="true"></div>
+      <div class="map-clouds" aria-hidden="true"><i style="left:6%;top:12%"></i><i style="left:52%;top:56%"></i><i style="left:30%;top:78%"></i></div>
+      <div class="map-vignette" aria-hidden="true"></div>
+      <div class="map-solar" aria-hidden="true"></div>
+      <div class="map-sonar" id="map-sonar" aria-hidden="true"></div>
+      <div class="map-reticle" id="map-reticle" aria-hidden="true"><span class="sweep"></span></div>
+      <div class="map-lock" id="map-lock" aria-hidden="true">OBJETIVO FIJADO</div>
+      <div class="map-hud" aria-hidden="true"><span>ESPECIES <b>151</b></span><span>LUGARES <b>18</b></span><span>MODO <b>Expedición</b></span></div>
+      <div class="map-biome" id="map-biome" aria-hidden="true"><span>Bioma fijado</span><b>—</b></div>
+      <div class="map-compass" id="map-compass" aria-hidden="true">N↑</div>
+      <div class="m-map-tools" role="group" aria-label="Zoom del mapa"><button type="button" id="m-zoom-in" aria-label="Acercar el mapa">+</button><button type="button" id="m-zoom-out" aria-label="Alejar el mapa">−</button><button type="button" id="m-zoom-fit" class="m-tool-fit" aria-label="Ver el mapa completo de Kanto"></button></div>
+      <div class="m-map-hint" aria-hidden="true"><b>151 especies</b> · arrastra y pellizca</div>
+      <article class="detail" id="detail" aria-live="polite" hidden></article>
+      <section class="habitat-view" id="habitat-view" hidden aria-label="Hábitat en 3D de la especie seleccionada">
+        <img class="hab-bg" id="hab-bg" alt="" aria-hidden="true" draggable="false"/>
+        <div class="hab-tint" id="hab-tint" aria-hidden="true"></div>
+        <div class="hab-solar" aria-hidden="true"></div>
+        <canvas id="hab-3d" aria-hidden="true"></canvas>
+        <div class="hab-fx" id="hab-fx" aria-hidden="true"></div>
+        <div class="cam-vignette" aria-hidden="true"></div>
+        <canvas id="hab-attack-fx" aria-hidden="true"></canvas>
+        <div class="cam-bar cam-bar-top" aria-hidden="true"></div>
+        <div class="cam-bar cam-bar-bottom" aria-hidden="true"></div>
+        <div class="hab-rays" aria-hidden="true"></div>
+        <div class="hab-iris" aria-hidden="true"></div>
+        <div class="hab-beam" aria-hidden="true"></div>
+        <div class="hab-flash" id="hab-flash" aria-hidden="true"></div>
+        <div class="hab-top">
+          <button class="hab-back icon-btn" id="hab-back" type="button" aria-label="Volver al mapa completo" data-tip="Volver al mapa completo"></button>
+        </div>
+        <div class="hab-stage" id="hab-stage">
+          <span class="hab-ghost" id="hab-ghost">006</span>
+          <span class="hab-ringburst" aria-hidden="true"></span>
+          <div class="poke-live3d" id="poke-live3d" aria-hidden="true">
+            <div class="poke-tilt" id="poke-tilt">
+              <img class="poke-aura" id="poke-aura" alt="" draggable="false"/>
+              <img class="poke-main" id="poke-main" alt="" draggable="false"/>
+            </div>
+          </div>
+          <div class="hab-poke-wrap" id="hab-poke-wrap" role="button" tabindex="0" aria-label="Toca el Pokémon para oír su grito y hacerlo saltar"></div>
+          <span class="hab-shadow" aria-hidden="true"></span>
+          <div class="poke-3d-bar">
+            <button type="button" id="poke-spin-btn" class="icon-btn" aria-pressed="false" aria-label="Barrido de cámara" data-tip="Barrido de cámara"></button>
+            <button type="button" id="poke-back-btn" class="icon-btn" aria-pressed="false" aria-label="Vista trasera" data-tip="Vista trasera"></button>
+          </div>
+          <div class="model-loading" id="model-loading" hidden aria-hidden="true">
+            <span class="ml-ball"><i></i></span>
+            <span class="ml-name" id="model-loading-name"></span>
+            <span class="ml-bar"><i id="model-loading-fill"></i></span>
+          </div>
+          <div class="model-status" id="model-status" role="status" aria-live="polite" hidden></div>
+        </div>
+        <aside class="hab-data" id="hab-data" aria-live="polite"></aside>
+        <div class="battle-banner" id="battle-banner" role="status" aria-live="polite" hidden><b id="battle-banner-main"></b><span id="battle-banner-sub"></span></div>
+        <div class="capture-fx" id="capture-fx" hidden aria-hidden="true">
+          <div class="capture-dim"></div>
+          <div class="capture-beam" id="capture-beam"></div>
+          <div class="capture-dialog" id="capture-dialog" role="status"></div>
+        </div>
+        <div class="hab-scanline" aria-hidden="true"></div>
+        <div class="hab-nav">
+          <button id="hab-prev" type="button" aria-label="Especie anterior">‹</button>
+          <span class="mono" id="hab-pos">—</span>
+          <button id="hab-next" type="button" aria-label="Especie siguiente">›</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast" role="status">Listo</div>

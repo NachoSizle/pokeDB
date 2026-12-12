@@ -18,14 +18,16 @@ const manifest = JSON.parse(
 const expected = new Map(manifest.files.map((f) => [f.path, f]));
 
 // Si ya están decodificados y verifican, no repetir trabajo (dev local).
-const alreadyOk = [...expected.keys()].every((p) => existsSync(join(root, p)));
+const faithfulMeta = JSON.parse(readFileSync(join(root, 'docs/faithful-assets.json'), 'utf8'));
+const faithfulPaths = faithfulMeta.files.map((f) => 'public' + f);
+const alreadyOk = [...expected.keys(), ...faithfulPaths].every((p) => existsSync(join(root, p)));
 if (alreadyOk && !process.env.FORCE_ASSETS_DECODE) {
   console.log(`[assets] ${expected.size} archivos ya presentes, omito decodificación`);
   process.exit(0);
 }
 
 const parts = readdirSync(join(root, 'assets-src'))
-  .filter((n) => n.endsWith('.b64') || n.includes('.b64.part'))
+  .filter((n) => n.startsWith('pipeline-20.') && n.includes('.b64.part'))
   .sort();
 if (parts.length === 0) throw new Error('[assets] sin trozos en assets-src/');
 const b64 = parts
@@ -83,3 +85,28 @@ for (const [path, meta] of expected) {
   written++;
 }
 console.log(`[assets] ${written} archivos decodificados y verificados (pipeline-20)`);
+
+// Paquete fiel: mapa ilustrado, fondos de zona y artwork que en la
+// propuesta validada viajaban como data-URI; aquí como archivos.
+const fparts = readdirSync(join(root, 'assets-src'))
+  .filter((n) => n.startsWith('faithful.') && n.includes('.b64.part'))
+  .sort();
+if (fparts.length !== faithfulMeta.parts) throw new Error('[assets] faltan trozos faithful');
+const ftarGz = Buffer.from(
+  fparts.map((n) => readFileSync(join(root, 'assets-src', n), 'utf8')).join('').replace(/\s+/g, ''),
+  'base64',
+);
+if (sha256(ftarGz) !== faithfulMeta.sha256) throw new Error('[assets] sha256 faithful no coincide');
+const ffiles = parseTar(gunzipSync(ftarGz));
+let fwritten = 0;
+for (const path of faithfulPaths) {
+  if (!/^public\/scene\/faithful\//.test(path) || path.includes('..')) {
+    throw new Error(`[assets] ruta faithful no permitida: ${path}`);
+  }
+  const data = ffiles.get(path);
+  if (!data) throw new Error(`[assets] falta en paquete faithful: ${path}`);
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), data);
+  fwritten++;
+}
+console.log(`[assets] ${fwritten} archivos fieles decodificados y verificados`);

@@ -14,6 +14,15 @@
 
 </div>
 
+> **Restauración fiel (2026-12-12):** la primera conversión a Astro+Vue
+> reconstruyó una versión simplificada que no se parecía a la propuesta
+> validada. Esta versión sirve la experiencia exacta de `propuesta-visual`
+> (markup, CSS y JS originales, externalizados sin rediseñar: data-URIs a
+> `/scene/*`, modelos a `/models/*`, FX a `/scene/fx/*`) dentro de Astro
+> SSG + un componente Vue 3 (`ExpedicionApp`) que monta la isla y carga
+> los scripts exactos en orden. Home y 151 fichas prerenderizadas;
+> `/pokemon/<id>/` abre la ficha fiel de esa especie.
+
 ---
 
 ## Qué es Expedición
