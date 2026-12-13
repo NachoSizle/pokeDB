@@ -10,7 +10,5 @@ public/scene/
 .DS_Store
 # Generados en prebuild por scripts/optimize-assets.ts (Bun)
 public/expedicion/*.min.js
-public/expedicion/css-*.css
-public/expedicion/draco/
 public/scene/opt/
 assets-src

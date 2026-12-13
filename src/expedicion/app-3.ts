@@ -1646,10 +1646,10 @@ declare const THREE: any;
        textura GO, saturado y sólido, sin quemar los claros ni
        amarillear el naranja de Charizard. El color de tipo solo
        recorta por detrás, tenue. */
-    scene.add(new THREE.AmbientLight(0xffffff,0.8*Math.PI)); /* r180: luces físicas; xπ y decay=0 reproducen el legacy, factores puntuales medidos */
-    var dirL=new THREE.DirectionalLight(0xffffff,0.28*Math.PI);dirL.position.set(3,4,8);scene.add(dirL);
-    keyL=new THREE.PointLight(hex,0.12*Math.PI*0.74,50,0);keyL.color.setHex(hex,THREE.LinearSRGBColorSpace);keyL.position.set(-5,3,-4);scene.add(keyL);
-    var fill=new THREE.PointLight(0xdfe8ff,0.05*Math.PI*0.69,50,0);fill.color.setHex(0xdfe8ff,THREE.LinearSRGBColorSpace);fill.position.set(-6,1,6);scene.add(fill);
+    scene.add(new THREE.AmbientLight(0xffffff,0.8));
+    var dirL=new THREE.DirectionalLight(0xffffff,0.28);dirL.position.set(3,4,8);scene.add(dirL);
+    keyL=new THREE.PointLight(hex,0.12,50);keyL.position.set(-5,3,-4);scene.add(keyL);
+    var fill=new THREE.PointLight(0xdfe8ff,0.05,50);fill.position.set(-6,1,6);scene.add(fill);
     /* Decoración en segundo plano de verdad: anillos y wireframe
        pequeños, tenues y detrás del Pokémon, nunca compitiendo
        con él por la escena. */
@@ -1686,14 +1686,14 @@ declare const THREE: any;
       var pg=new THREE.BufferGeometry();
       pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
       pg.setAttribute('color',new THREE.BufferAttribute(col,3));
-      var mat=new THREE.PointsMaterial({color:new THREE.Color().setHex(hex,THREE.LinearSRGBColorSpace),size:spec.size,map:particleTexture(spec.tex),transparent:true,opacity:spec.op,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true});
+      var mat=new THREE.PointsMaterial({color:hex,size:spec.size,map:particleTexture(spec.tex),transparent:true,opacity:spec.op,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true});
       var pts=new THREE.Points(pg,mat);pts.name='pts'+li;pts.userData.speed=spec.speed;scene.add(pts);particleLayers.push(pts);
       if(li===0)pMat=mat;
     });
     modelGroup=new THREE.Group();modelGroup.position.set(0,-2.5,0);scene.add(modelGroup);
-    pedMat=new THREE.MeshStandardMaterial({color:new THREE.Color().setHex(0x2b3324,THREE.LinearSRGBColorSpace),roughness:1,metalness:0});
+    pedMat=new THREE.MeshStandardMaterial({color:0x2b3324,roughness:1,metalness:0});
     pedestal=new THREE.Mesh(new THREE.CylinderGeometry(2.05,2.4,0.24,56),pedMat);pedestal.position.y=-2.62;scene.add(pedestal);
-    trimRing=new THREE.Mesh(new THREE.TorusGeometry(2.22,0.045,10,72),new THREE.MeshBasicMaterial({color:new THREE.Color().setHex(hex,THREE.LinearSRGBColorSpace),transparent:true,opacity:0.85}));
+    trimRing=new THREE.Mesh(new THREE.TorusGeometry(2.22,0.045,10,72),new THREE.MeshBasicMaterial({color:hex,transparent:true,opacity:0.85}));
     trimRing.rotation.x=Math.PI/2;trimRing.position.y=-2.5;scene.add(trimRing);
     /* Sombra de contacto dentro de la escena, sobre el pedestal
        y bajo los pies: el modelo descansa con peso. La sombra
@@ -1719,11 +1719,11 @@ declare const THREE: any;
     scene.add(contactShadow);
     built=true;
   }
-  function applyColors(){if(!built)return;particleLayers.forEach(function(l){l.material.color.setHex(hex,THREE.LinearSRGBColorSpace)});rings.forEach(function(r){r.material.color.setHex(hex,THREE.LinearSRGBColorSpace)});if(totem)totem.material.color.setHex(hex,THREE.LinearSRGBColorSpace);if(keyL)keyL.color.setHex(hex,THREE.LinearSRGBColorSpace);if(trimRing)trimRing.material.color.setHex(hex,THREE.LinearSRGBColorSpace);if(pedMat)pedMat.color.setHex(hex,THREE.LinearSRGBColorSpace).lerp(new THREE.Color().setHex(0x141c12,THREE.LinearSRGBColorSpace),(hv.clientWidth>820&&hv.clientHeight>520)?0.97:0.92)}
+  function applyColors(){if(!built)return;particleLayers.forEach(function(l){l.material.color.setHex(hex)});rings.forEach(function(r){r.material.color.setHex(hex)});if(totem)totem.material.color.setHex(hex);if(keyL)keyL.color.setHex(hex);if(trimRing)trimRing.material.color.setHex(hex);if(pedMat)pedMat.color.setHex(hex).lerp(new THREE.Color(0x141c12),(hv.clientWidth>820&&hv.clientHeight>520)?0.97:0.92)}
   function ensure(){
     if(renderer||glFailed)return;
     if(typeof THREE!=='undefined'){
-      try{build();renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;applyColors();resize()}
+      try{build();renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;applyColors();resize()}
       catch(err){renderer=null;glFailed=true}
     }else{glFailed=true}
   }
@@ -2290,25 +2290,15 @@ declare const THREE: any;
       });
     });
   }
-  /* Parseo con Draco (decoder WASM local, worker): los GLB GO del
+  /* Parseo directo, sin Draco ni worker: los GLB GO del
      artefacto van optimizados (texturas WebP embebidas, pesos y
      normales cuantizados, ~200 KB por especie), así que
      GLTFLoader los interpreta en el hilo principal en
      milisegundos. Si algo falla, falla rápido (12 s) y se cae al
      sprite animado con reintento visible, nunca colgado. */
-  var dracoLoader=null;
-  function getDracoLoader(){
-    if(!dracoLoader&&THREE.DRACOLoader){
-      dracoLoader=new THREE.DRACOLoader();
-      dracoLoader.setDecoderPath('/expedicion/draco/');
-      dracoLoader.setDecoderConfig({type:'wasm'});
-    }
-    return dracoLoader;
-  }
   function parseModelBytes(buf,p,seq,url){
     return new Promise(function(resolve,reject){
       var loader=new THREE.GLTFLoader();
-      var dl=getDracoLoader();if(dl)loader.setDRACOLoader(dl);
       var settled=false;
       var timer=setTimeout(function(){
         if(settled)return;settled=true;
@@ -2438,7 +2428,7 @@ declare const THREE: any;
                 tex.minFilter=THREE.LinearMipmapLinearFilter;
                 tex.generateMipmaps=true;
                 tex.anisotropy=8;
-                tex.colorSpace=THREE.SRGBColorSpace;
+                if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
                 tex.needsUpdate=true;
                 map.userData._faceAtlas=tex;
                 return tex;
@@ -2485,7 +2475,7 @@ declare const THREE: any;
                 tex.minFilter=THREE.LinearMipmapLinearFilter;
                 tex.generateMipmaps=true;
                 tex.anisotropy=8;
-                tex.colorSpace=THREE.SRGBColorSpace;
+                if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
                 tex.needsUpdate=true;
                 map.userData._bodySeam=tex;
                 return tex;
@@ -2599,8 +2589,8 @@ declare const THREE: any;
                   var isGas=p.id===92&&/^eye$/i.test(m.name||'');
                   if(isGas){
                     m.transparent=true;m.opacity=0.55;m.depthWrite=false;m.depthTest=true;
-                    if(m.color)m.color.setHex(0xE9D5FF,THREE.LinearSRGBColorSpace);
-                    if(m.emissive){m.emissive.setHex(0x7C3AED,THREE.LinearSRGBColorSpace);m.emissiveIntensity=0.72}
+                    if(m.color)m.color.setHex(0xE9D5FF);
+                    if(m.emissive){m.emissive.setHex(0x7C3AED);m.emissiveIntensity=0.72}
                   }else if(isFlame&&(modelCfg(p)||{}).flameReal){
                     /* Llama real (#146 Moltres, referencia foto
                        GO de Nacho): alas, cresta y cola son
@@ -2670,7 +2660,7 @@ declare const THREE: any;
                       }
                     }
                     if(m.color)m.color.setRGB(1,1,1);
-                    if(m.emissive){m.emissive.setHex(0x000000,THREE.LinearSRGBColorSpace);
+                    if(m.emissive){m.emissive.setHex(0x000000);
                       m.emissiveIntensity=0}
                     if(!m.userData._flameRealShader){
                       m.userData._flameRealShader=true;
@@ -2746,8 +2736,8 @@ declare const THREE: any;
                             +' + 0.04 * sin(uFlameTime * 11.0 + fh * 14.0'
                             +' + fn * 6.0), 0.0, 1.0);\n'
                             +' gFlameCol = flameRamp(heat);')
-                          .replace('#include <opaque_fragment>',
-                            '#include <opaque_fragment>\n'
+                          .replace('#include <output_fragment>',
+                            '#include <output_fragment>\n'
                             +' gl_FragColor = vec4(gFlameCol, gFlameA);');
                       };
                       m.customProgramCacheKey=function(){
@@ -2772,10 +2762,10 @@ declare const THREE: any;
                       &&url&&url.indexOf('/shiny/')>=0);
                     if(m.color)m.color.setHex(blueFlame
                       ?(isCore?0x60A5FA:0x2563EB)
-                      :(isCore?0xFF8A00:0xE83E04),THREE.LinearSRGBColorSpace);
+                      :(isCore?0xFF8A00:0xE83E04));
                     if(m.emissive){m.emissive.setHex(blueFlame
                       ?(isCore?0x3B82F6:0x1D4ED8)
-                      :(isCore?0xFF6A00:0xB91C02),THREE.LinearSRGBColorSpace);m.emissiveIntensity=0.32}
+                      :(isCore?0xFF6A00:0xB91C02));m.emissiveIntensity=0.32}
                     m.toneMapped=false;
                     /* PIPELINE, llama de cola inscrita (#004–#006):
                        la geometría FireSten/FireCore es la cáscara
@@ -2824,16 +2814,16 @@ declare const THREE: any;
                             +' vec3 flameBase = '+(coreFlag?'vec3(1.0, 0.86, 0.38)':'vec3(1.0, 0.64, 0.10)')+';\n'
                             +' vec3 flameTip = '+(coreFlag?'vec3(1.0, 0.55, 0.05)':'vec3(0.92, 0.22, 0.02)')+';\n'
                             +' diffuseColor.rgb = mix(flameBase, flameTip, smoothstep(0.12, 0.95, fh));')
-                          .replace('#include <opaque_fragment>',
-                            '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                          .replace('#include <output_fragment>',
+                            '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                       };
                       m.customProgramCacheKey=function(){return (flamePos?'go-flame-pos-':'go-flame-')+(coreFlag?'core-v1':'sten-v1')};
                     }else if(!m.userData._opaqueShader){
                       m.userData._opaqueShader=true;
                       m.onBeforeCompile=function(sh){
                         sh.fragmentShader=sh.fragmentShader.replace(
-                          '#include <opaque_fragment>',
-                          '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                          '#include <output_fragment>',
+                          '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                       };
                       m.customProgramCacheKey=function(){return 'go-opaque-v1'};
                     }
@@ -3123,8 +3113,8 @@ declare const THREE: any;
                         basic.userData._opaqueShader=true;
                         basic.onBeforeCompile=function(sh){
                           sh.fragmentShader=sh.fragmentShader.replace(
-                            '#include <opaque_fragment>',
-                            '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                            '#include <output_fragment>',
+                            '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                         };
                         basic.customProgramCacheKey=function(){return 'go-opaque-v1'};
                         decalMatCache[m.uuid]=basic;
@@ -3172,7 +3162,7 @@ declare const THREE: any;
                           m.map.repeat.set(1,1);m.map.offset.set(0,0);
                           m.map.needsUpdate=true}
                         if(m.color)m.color.setRGB(1,1,1);
-                        if(m.emissive){m.emissive.setHex(0x000000,THREE.LinearSRGBColorSpace);m.emissiveIntensity=0}
+                        if(m.emissive){m.emissive.setHex(0x000000);m.emissiveIntensity=0}
                         if(!m.userData._neonShader){
                           m.userData._neonShader=true;
                           m.onBeforeCompile=function(sh){
@@ -3181,7 +3171,7 @@ declare const THREE: any;
                               +sh.fragmentShader
                               .replace('#include <color_fragment>',
                                 '#include <color_fragment>\n'
-                                +' float neonD = distance(vMapUv, vec2(0.52, 0.48));\n'
+                                +' float neonD = distance(vUv, vec2(0.52, 0.48));\n'
                                 +' float neonFall = smoothstep(0.31, 0.06, neonD);\n'
                                 +' float neonEyeK = diffuseColor.a'
                                 +'   * smoothstep(0.02, 0.45, neonFall);\n'
@@ -3190,8 +3180,8 @@ declare const THREE: any;
                                 +' gNeonCol = mix(vec3(0.040, 0.037, 0.026),'
                                 +'   neonEye, neonEyeK);\n'
                                 +' gNeonA = 1.0;')
-                              .replace('#include <opaque_fragment>',
-                                '#include <opaque_fragment>\n'
+                              .replace('#include <output_fragment>',
+                                '#include <output_fragment>\n'
                                 +' gl_FragColor = vec4(gNeonCol, gNeonA);');
                           };
                           m.customProgramCacheKey=function(){
@@ -3203,8 +3193,8 @@ declare const THREE: any;
                         m.userData._opaqueShader=true;
                         m.onBeforeCompile=function(sh){
                           sh.fragmentShader=sh.fragmentShader.replace(
-                            '#include <opaque_fragment>',
-                            '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                            '#include <output_fragment>',
+                            '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                         };
                         m.customProgramCacheKey=function(){return 'go-opaque-v1'};
                       }
@@ -3249,8 +3239,8 @@ declare const THREE: any;
                           +' flameCol = mix(flameCol, vec3(0.86, 0.16, 0.02),'
                           +'   smoothstep(0.68, 1.0, flameT));\n'
                           +' diffuseColor.rgb = mix(diffuseColor.rgb, flameCol, flameK * 0.94);')
-                        .replace('#include <opaque_fragment>',
-                          '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                        .replace('#include <output_fragment>',
+                          '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                     };
                     m.customProgramCacheKey=function(){return 'go-body-flame-v1'};
                     m.needsUpdate=true;
@@ -3260,7 +3250,7 @@ declare const THREE: any;
                   if(m.metalness!=null)m.metalness=0;
                   if(m.envMapIntensity!=null)m.envMapIntensity=0;
                   if(m.isMeshBasicMaterial)m.toneMapped=false;
-                  if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
+                  if(m.map&&THREE.sRGBEncoding)m.map.encoding=THREE.sRGBEncoding;
                   if(m.map)m.map.anisotropy=8;
                   /* Color base blanco: la textura GO manda tal
                      cual, sin multiplicadores que la laven. */
@@ -3286,8 +3276,8 @@ declare const THREE: any;
                     eyeMat.name=m.name;
                     eyeMat.userData._opaqueShader=true;
                     eyeMat.onBeforeCompile=function(sh){
-                      sh.uniforms.uSclera={value:new THREE.Color().setHex(matcapCols.sclera,THREE.LinearSRGBColorSpace)};
-                      sh.uniforms.uPupil={value:new THREE.Color().setHex(matcapCols.pupil,THREE.LinearSRGBColorSpace)};
+                      sh.uniforms.uSclera={value:new THREE.Color(matcapCols.sclera)};
+                      sh.uniforms.uPupil={value:new THREE.Color(matcapCols.pupil)};
                       sh.uniforms.uPupilCos={value:matcapCols.cos};
                       sh.vertexShader='varying vec3 vObjN;\nvarying vec3 vViewN;\nvarying vec3 vViewDir;\n'
                         +sh.vertexShader
@@ -3310,8 +3300,8 @@ declare const THREE: any;
                             +' float eyeSpec = pow(max(dot(reflect(-eyeL, vN), vV), 0.0), 70.0);\n'
                             +' eyeCol += eyeSpec * 0.85;\n'
                             +' diffuseColor.rgb = eyeCol;')
-                          .replace('#include <opaque_fragment>',
-                            '#include <opaque_fragment>\n gl_FragColor.a = 1.0;');
+                          .replace('#include <output_fragment>',
+                            '#include <output_fragment>\n gl_FragColor.a = 1.0;');
                     };
                     eyeMat.customProgramCacheKey=function(){return 'go-matcap-eye-v1'};
                     if(Array.isArray(o.material))o.material[mi]=eyeMat;
@@ -3625,7 +3615,8 @@ declare const THREE: any;
      ~0,2 MB por especie, carga perezosa con vecinas precargadas
      ya parseadas. El shiny es el mismo GLB con las texturas shiny GO de los
      bundles addressables oficiales de Niantic aplicadas página
-     a página (ver SHINY_MODELS). Three.js r180 + GLTFLoader + Draco locales, sin red externa. */
+     a página (ver SHINY_MODELS). Three.js y GLTFLoader locales, sin Draco,
+     sin worker, sin red. */
   function modelUrl(p,shiny){
     var url=shiny&&SHINY_MODELS[p.id]
       ?'/models/shiny/'+p.id+'.glb'
@@ -3635,7 +3626,7 @@ declare const THREE: any;
        corrección (la prueba de golpe #003–#009 se vio sin
        aplicar en el dispositivo de Nacho pese a estar en el
        registro; en carga fresca la cara salía compuesta). */
-    url+='?v=perf-4'; /* Draco: nunca servir el GLB sin comprimir de una caché inmutable vieja */
+    if(MODEL_PIPELINE[p.id])url+='?v=perf-5';
     return url;
   }
   var modelLibsPromise=null;
@@ -3649,7 +3640,7 @@ declare const THREE: any;
   function ensureModelLibs(){
     if(typeof THREE!=='undefined'&&THREE.GLTFLoader)return Promise.resolve();
     if(!modelLibsPromise){
-      modelLibsPromise=loadScriptOnce('/expedicion/three.min.js?v=perf-4')
+      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js')
         .catch(function(err){modelLibsPromise=null;throw err});
     }
     return modelLibsPromise;
@@ -5134,17 +5125,17 @@ declare const THREE: any;
             });
           });
           captureMats.forEach(function(m){
-            m.userData._cap={e:m.emissive?m.emissive.getHex(THREE.LinearSRGBColorSpace):0,ei:m.emissiveIntensity||0,
-              c:m.color?m.color.getHex(THREE.LinearSRGBColorSpace):0xffffff};
+            m.userData._cap={e:m.emissive?m.emissive.getHex():0,ei:m.emissiveIntensity||0,
+              c:m.color?m.color.getHex():0xffffff};
           });
         }
       }else{
         captureHide=false;capturePoseState=null;
         if(captureMats)captureMats.forEach(function(m){
           var u=m.userData._cap;if(!u)return;
-          if(m.emissive)m.emissive.setHex(u.e,THREE.LinearSRGBColorSpace);
+          if(m.emissive)m.emissive.setHex(u.e);
           if(m.emissiveIntensity!=null)m.emissiveIntensity=u.ei;
-          if(m.color)m.color.setHex(u.c,THREE.LinearSRGBColorSpace);
+          if(m.color)m.color.setHex(u.c);
           delete m.userData._cap;
         });
         captureMats=null;
@@ -5158,8 +5149,8 @@ declare const THREE: any;
       capturePoseState={k:clamp(k,0,1),dx:dxPx||0,dy:dyPx||0};
       if(captureMats&&sil!=null)captureMats.forEach(function(m){
         var u=m.userData._cap;if(!u)return;
-        if(m.emissive){m.emissive.setHex(0xee1515,THREE.LinearSRGBColorSpace);m.emissiveIntensity=sil*0.85}
-        if(m.color)m.color.setHex(u.c,THREE.LinearSRGBColorSpace).multiplyScalar(1-sil*0.55);
+        if(m.emissive){m.emissive.setHex(0xee1515);m.emissiveIntensity=sil*0.85}
+        if(m.color)m.color.setHex(u.c).multiplyScalar(1-sil*0.55);
       });
     },
     captureAbsorbed:function(){

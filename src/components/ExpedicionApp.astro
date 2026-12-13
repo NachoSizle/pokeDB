@@ -19,13 +19,14 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-4';
+const V = 'perf-5'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
 {initialId && (
   <>
-    <script is:inline defer src={`/expedicion/three.min.js?v=${V}`}></script>
+    <script is:inline defer src={`/expedicion/three.js?v=${V}`}></script>
+    <script is:inline defer src={`/expedicion/gltf-loader.min.js?v=${V}`}></script>
     <script is:inline defer src={`/expedicion/app-2.min.js?v=${V}`}></script>
     <script is:inline defer src={`/expedicion/app-3.min.js?v=${V}`}></script>
   </>
@@ -35,30 +36,13 @@ const V = 'perf-4';
   // ya se ejecutaron en orden cuando esto corre.
   document.addEventListener('DOMContentLoaded', function () {
     var HABITAT = [
-      '/expedicion/three.min.js?v=' + V,
+      '/expedicion/three.js?v=' + V,
+      '/expedicion/gltf-loader.min.js?v=' + V,
       '/expedicion/app-2.min.js?v=' + V,
       '/expedicion/app-3.min.js?v=' + V,
     ];
     var habitatReady = !!window.HabStage;
     var habitatPromise = null;
-
-    // CSS de ficha async en home: openHabitat lo espera (timeout
-    // prudente: si tarda/falla se abre igual, nunca colgado).
-    var fichaCssPromise = null;
-    function ensureFichaCss() {
-      var link = document.getElementById('ficha-css');
-      if (!link || link.media === 'all') return Promise.resolve();
-      if (!fichaCssPromise) {
-        fichaCssPromise = new Promise(function (resolve) {
-          var done = function () { link.media = 'all'; resolve(); };
-          if (link.sheet) { done(); return; }
-          link.addEventListener('load', done, { once: true });
-          link.addEventListener('error', done, { once: true });
-          setTimeout(done, 2500);
-        });
-      }
-      return fichaCssPromise;
-    }
 
     function loadScript(src) {
       return new Promise(function (resolve, reject) {
@@ -91,13 +75,6 @@ const V = 'perf-4';
         l.href = src;
         document.head.appendChild(l);
       });
-      // Decoder Draco en idle: al volar, el primer GLB no espera al WASM.
-      ['/expedicion/draco/draco_wasm_wrapper.js', '/expedicion/draco/draco_decoder.wasm'].forEach(function (src) {
-        var l = document.createElement('link');
-        l.rel = 'prefetch';
-        l.href = src;
-        document.head.appendChild(l);
-      });
     }
     if (!initialId) {
       var intent = function () { prefetchHabitat(); };
@@ -126,29 +103,22 @@ const V = 'perf-4';
     if (window.flyToPokemon) {
       var origFly = window.flyToPokemon;
       window.flyToPokemon = function () {
-        ensureHabitat(); ensureFichaCss();
+        ensureHabitat();
         return origFly.apply(this, arguments);
       };
     }
     if (window.openHabitat) {
       var origOpen = window.openHabitat;
       window.openHabitat = function () {
+        if (habitatReady) return origOpen.apply(this, arguments);
         var self = this, args = arguments;
-        var css = document.getElementById('ficha-css');
-        if (habitatReady && (!css || css.media === 'all')) return origOpen.apply(self, args);
-        return Promise.all([ensureHabitat(), ensureFichaCss()]).then(function () { return origOpen.apply(self, args); });
+        return ensureHabitat().then(function () { return origOpen.apply(self, args); });
       };
     }
     if (window.renderDetail) {
       var origDetail = window.renderDetail;
       window.renderDetail = function () {
-        var cssLink = document.getElementById('ficha-css');
-        var cssPending = cssLink && cssLink.media !== 'all';
         var r = origDetail.apply(this, arguments);
-        if (cssPending) {
-          var self = this, args = arguments;
-          ensureFichaCss().then(function () { origDetail.apply(self, args); });
-        }
         if (!habitatReady) {
           ensureHabitat().then(function () {
             if (window.DemoStage && window.selPoke) window.DemoStage.setPokemon(window.selPoke());

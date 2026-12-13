@@ -1896,15 +1896,13 @@ function setSheet(ratio){
 setTimeout(function(){handleResize();sonarPulse()},450);
 
 // Puente de globales para la isla Astro (antes var de script clásico).
-Object.assign(window, { DATA, ico, showToast,
-  envFor: typeof envFor !== 'undefined' ? envFor : undefined,
+Object.assign(window, { DATA, ico, showToast, envFor: typeof envFor !== 'undefined' ? envFor : undefined,
   flyToPokemon: typeof flyToPokemon !== 'undefined' ? flyToPokemon : undefined,
   openHabitat: typeof openHabitat !== 'undefined' ? openHabitat : undefined,
   renderDetail: typeof renderDetail !== 'undefined' ? renderDetail : undefined,
   selectPokemon: typeof selectPokemon !== 'undefined' ? selectPokemon : undefined,
   selPoke: typeof selPoke !== 'undefined' ? selPoke : undefined });
-// app-3 lee window.shinyOn: getter sobre la variable viva de app-1
-// (sin esto el toggle shiny nunca cambiaba el modelo 3D).
+// app-3 lee window.shinyOn: getter sobre la variable viva de app-1.
 Object.defineProperty(window, 'shinyOn', {
   get: function () { return shinyOn; },
   set: function (v: boolean) { shinyOn = v; },
