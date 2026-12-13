@@ -9,10 +9,14 @@ export function getStaticPaths() {
 }
 interface Props { pokemon: Pokemon }
 const { pokemon: p } = Astro.props;
+const ENV: Record<string,string> = {Fuego:'env-fire',Agua:'env-water',Planta:'env-forest','Eléctrico':'env-storm',Hielo:'env-ice',Bicho:'env-bug',Tierra:'env-desert',Roca:'env-cave',Fantasma:'env-ghost','Psíquico':'env-psychic',Normal:'env-normal',Hada:'env-fairy',Veneno:'env-poison',Volador:'env-sky',Lucha:'env-fighting','Dragón':'env-dragon',Acero:'env-steel',Siniestro:'env-dark'};
+const env = ENV[p.types[0]!] ?? 'env-cosmos';
 ---
 <ExpedicionLayout
   title={`#${String(p.id).padStart(3, '0')} ${p.name} — PokéDB Expedición`}
   description={`${p.name}, ${p.category} de tipo ${p.types.join('/')}. ${p.description} Hábitat: ${p.zoneName}.`}
+  initialId={p.id}
+  env={env}
 >
   <ExpedicionApp initialId={p.id} />
 </ExpedicionLayout>

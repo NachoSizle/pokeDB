@@ -65,17 +65,30 @@ async function variant(src: string, outName: string, width: number, quality: num
   console.log(`[opt] ${basename(src)} -> opt/${outName} ${kb(statSync(out).size)}`);
 }
 
+async function variantAvif(src: string, outName: string, width: number, quality: number): Promise<void> {
+  const out = join(optDir, outName);
+  if (fresh(src, out)) return;
+  const meta = await sharp(src).metadata();
+  const w = Math.min(width, meta.width ?? width);
+  await sharp(src).resize({ width: w }).avif({ quality, effort: 1 }).toFile(out);
+  console.log(`[opt] ${basename(src)} -> opt/${outName} ${kb(statSync(out).size)}`);
+}
+
 // Mundo extendido de Kanto: es el LCP de la home.
 const world = join(pub, 'scene/kanto-world.webp');
 await variant(world, 'kanto-world-2048.webp', 2048, 80);
 await variant(world, 'kanto-world-2992.webp', 2992, 82);
+await variantAvif(world, 'kanto-world-2048.avif', 2048, 55);
+await variantAvif(world, 'kanto-world-2992.avif', 2992, 57);
 
 // Entornos de hábitat (fondo de ficha) + fondo fiel de pradera.
 const envs = readdirSync(join(pub, 'scene')).filter((f) => /^env-.*\.webp$/.test(f));
 await Promise.all(envs.flatMap((f) => {
   const stem = f.replace(/\.webp$/, '');
   return [variant(join(pub, 'scene', f), `${stem}-1280.webp`, 1280, 80),
-          variant(join(pub, 'scene', f), `${stem}-1920.webp`, 1920, 82)];
+          variant(join(pub, 'scene', f), `${stem}-1920.webp`, 1920, 82),
+          variantAvif(join(pub, 'scene', f), `${stem}-1280.avif`, 1280, 55),
+          variantAvif(join(pub, 'scene', f), `${stem}-1920.avif`, 1920, 57)];
 }));
 await variant(
   join(pub, 'scene/faithful/bd47570cb0282927.webp'),
@@ -96,7 +109,7 @@ for (const f of readdirSync(join(pub, 'scene/faithful')).filter((f) => f.endsWit
 }
 
 /* ---------- 3. Hoja de sprites de pines (151 en 1 petición) ---------- */
-const sheetOut = join(optDir, 'pin-sprites.webp');
+const sheetOut = join(optDir, 'pin-sprites-v2.webp');
 if (force || !existsSync(sheetOut)) {
   const COLS = 13, CELL = 96, ROWS = Math.ceil(151 / COLS);
   const tiles: {input: Buffer; left: number; top: number}[] = [];
@@ -123,6 +136,6 @@ if (force || !existsSync(sheetOut)) {
     .composite(tiles)
     .webp({ quality: 92, alphaQuality: 100, effort: 4 })
     .toFile(sheetOut);
-  console.log(`[opt] pin-sprites.webp (151 sprites) ${kb(statSync(sheetOut).size)}`);
+  console.log(`[opt] pin-sprites-v2.webp (151 sprites) ${kb(statSync(sheetOut).size)}`);
 }
 console.log('[opt] listo');

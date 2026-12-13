@@ -74,7 +74,7 @@ declare const THREE: any;
       var im=new Image();im.decoding='async';im.src='/scene/fx/fx-'+n+'.png';FX_IMGS[n]=im;
     });
   }
-  if(window.requestIdleCallback)requestIdleCallback(preloadFx,{timeout:3000});
+  if(window.requestIdleCallback)requestIdleCallback(preloadFx,{timeout:10000});
   else setTimeout(preloadFx,1200);
   function fxImg(name){var im=FX_IMGS[name];return (im&&im.complete&&im.naturalWidth)?im:null}
   function drawFxSprite(name,x,y,size,rot,alpha,flip,blend){
@@ -1969,11 +1969,8 @@ declare const THREE: any;
       if(!modelVisible&&!captureHide)mainImg.style.visibility='visible';
       mainImg.alt=p.name+(shiny?' shiny':'')+(backView?' de espaldas':'')+' en su hábitat';
       if(appear)appearStart=performance.now();
-      preloadSprite(usumUrl(p,shiny,!backView));
-      preloadSprite(usumUrl(p,!shiny,backView));
-      /* Vecinas precargadas: anterior/siguiente entra sin parpadeo. */
-      if(p.id>1)preloadSprite(usumUrl({id:p.id-1},shiny,false));
-      if(p.id<151)preloadSprite(usumUrl({id:p.id+1},shiny,false));
+      var warm=function(){preloadSprite(usumUrl(p,shiny,!backView));preloadSprite(usumUrl(p,!shiny,backView));if(p.id>1)preloadSprite(usumUrl({id:p.id-1},shiny,false));if(p.id<151)preloadSprite(usumUrl({id:p.id+1},shiny,false))};
+      if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1500);
     }
     function next(){
       if(seq!==loadSeq)return;
@@ -3643,7 +3640,7 @@ declare const THREE: any;
   function ensureModelLibs(){
     if(typeof THREE!=='undefined'&&THREE.GLTFLoader)return Promise.resolve();
     if(!modelLibsPromise){
-      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.js')
+      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js')
         .catch(function(err){modelLibsPromise=null;throw err});
     }
     return modelLibsPromise;

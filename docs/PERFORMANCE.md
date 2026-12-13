@@ -89,3 +89,11 @@ medir en dispositivo real o en PageSpeed Insights sobre producción.
 - Ataques: banner «¡X usó Y!», zoom/corte de cámara SV, carga, impacto
   con hitstop y retorno, sobre las coreografías por arquetipo existentes.
   Sin assets del juego: timing/cámara/texto fieles, efectos procedurales.
+
+## Perf-2 (2026-12-13)
+- AVIF (effort 1, fallback WebP) mapa LCP: 204→135 KB móvil, 374→242 KB desktop; fondos env 1280 ~140→~95 KB mediana.
+- Ficha: preload GLB + fondo AVIF de la especie, sin preload alta del mapa compitiendo.
+- Sprites espalda/shiny/vecinas diferidos a idle (antes ~452 KB externos al abrir); FX idle sin forzar a 3 s.
+- CSS muerto de fondo 1,1 MB retirado; fallback GLTF minificado.
+- GLB ya viajan Brotli en Vercel (Pikachu 190→126 KB); Draco/meshopt exigirían revalidar 151 modelos.
+- Techo CWV: home LCP local 0,9 s/CLS 0; ficha limitada por Three r147 + WebGL, medir en dispositivo real/PageSpeed, no 100 fabricado.
