@@ -1,7 +1,5 @@
 ---
-// CSS fiel partido en prebuild desde expedicion.css (fuente única):
-// shared+mapa bloqueante; ficha async en home (gate en
-// ExpedicionApp) y bloqueante en ficha directa. Ver PERFORMANCE.md.
+import '@/styles/expedicion.css';
 // Fuentes auto-hospedadas (mismas Archivo + IBM Plex Mono de
 // Google Fonts, subset latin/latin-ext woff2 vía Fontsource):
 // cero orígenes externos, cero CSS bloqueante de terceros.
@@ -57,14 +55,6 @@ const fontCss = `
     <meta property="og:description" content={description} />
     {/* Artwork/cries/sprites animados siguen en PokeAPI (GitHub raw) */}
     <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
-    <link rel="stylesheet" href="/expedicion/css-shared.css?v=perf-4" />
-    <link rel="stylesheet" href="/expedicion/css-mapa.css?v=perf-4" />
-    {initialId
-      ? <link rel="stylesheet" href="/expedicion/css-ficha.css?v=perf-4" />
-      : <>
-          <link id="ficha-css" rel="stylesheet" href="/expedicion/css-ficha.css?v=perf-4" media="print" onload="this.onload=null;this.media='all'" />
-          <noscript><link rel="stylesheet" href="/expedicion/css-ficha.css?v=perf-4" /></noscript>
-        </>}
     <style set:html={fontCss}></style>
     <link rel="preload" as="font" type="font/woff2" href={archivoLatin} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={plex700} crossorigin />
@@ -78,9 +68,7 @@ const fontCss = `
     {initialId && env && <>
     <link rel="preload" as="image" type="image/avif" href={`/scene/opt/${env}-1280.avif`} media="(max-width: 899px)" fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" href={`/scene/opt/${env}-1920.avif`} media="(min-width: 900px)" fetchpriority="high" />
-    <link rel="prefetch" href="/expedicion/draco/draco_wasm_wrapper.js" />
-    <link rel="prefetch" href="/expedicion/draco/draco_decoder.wasm" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href={`/models/regular/${initialId}.glb?v=perf-4`} crossorigin fetchpriority="high" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href={`/models/regular/${initialId}.glb?v=perf-5`} crossorigin fetchpriority="high" />
     </>}
   </head>
   <body>

@@ -24,7 +24,7 @@ hierba, FX de ataque y entrenadores). Inventario con sha256 en
 `docs/assets-manifest.json`; `node scripts/verify-assets.mjs` lo
 comprueba entero. Vercel sirve los binarios del mismo dominio con
 `Cache-Control: immutable` (`vercel.json`) y URL versionada
-`?v=perf-4`: sin CDN extra, sin CORS. En prebuild los 302 GLB se comprimen con Draco desde la fuente (61,4 -> 27,2 MB); el manifiesto sha256 sigue describiendo la fuente sin comprimir.
+`?v=pipeline-20`: sin CDN extra, sin CORS.
 
 Por qué no Git LFS: la subida disponible (conector GitHub de Muse)
 solo admite snapshots UTF-8 de hasta 16 MiB, sin binarios, sin LFS y

@@ -1773,7 +1773,7 @@ body.hab-open .command .brand,body.hab-open .command-search,body.hab-open .coord
    de mar pintado a los lados y 2048 de cielo/mar arriba y abajo,
    con Kanto en su centro. */
 .map-extension{position:absolute;left:-1707px;top:-2048px;width:5973px;height:5803px;z-index:0;
-  background:#144E74;pointer-events:none}
+  background:#144E74;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
 /* La escena de la ficha: contenedor medido por layoutStage() */
 .poke-live3d{top:0;bottom:auto;left:50%;width:min(680px,92vw);height:60dvh;max-width:none;
   align-items:flex-end;justify-content:center;overflow:visible}

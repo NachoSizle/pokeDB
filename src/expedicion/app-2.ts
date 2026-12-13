@@ -14,22 +14,22 @@ declare const THREE: any;
   function buildScene(){
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(58,1.4,0.1,100);camera.position.set(0,0.4,7.4);
-    scene.add(new THREE.AmbientLight(0xffffff,0.6*Math.PI)); /* r180: luces físicas, xπ = legacy */
-    keyL=new THREE.PointLight(0xff6b1a,1.25*Math.PI,40,0);keyL.color.setHex(0xff6b1a,THREE.LinearSRGBColorSpace);keyL.position.set(4,3,4);scene.add(keyL);
-    var fill=new THREE.PointLight(0x2a75bb,0.65*Math.PI,40,0);fill.color.setHex(0x2a75bb,THREE.LinearSRGBColorSpace);fill.position.set(-5,-2,3);scene.add(fill);
-    [2.3,2.85,3.4].forEach(function(r,i){var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.02,8,110),new THREE.MeshBasicMaterial({color:new THREE.Color().setHex(0xff6b1a,THREE.LinearSRGBColorSpace),transparent:true,opacity:0.4}));ring.position.z=-1.6;ring.rotation.x=Math.PI/2+i*0.4;scene.add(ring);rings.push(ring)});
+    scene.add(new THREE.AmbientLight(0xffffff,0.6));
+    keyL=new THREE.PointLight(0xff6b1a,1.25,40);keyL.position.set(4,3,4);scene.add(keyL);
+    var fill=new THREE.PointLight(0x2a75bb,0.65,40);fill.position.set(-5,-2,3);scene.add(fill);
+    [2.3,2.85,3.4].forEach(function(r,i){var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.02,8,110),new THREE.MeshBasicMaterial({color:0xff6b1a,transparent:true,opacity:0.4}));ring.position.z=-1.6;ring.rotation.x=Math.PI/2+i*0.4;scene.add(ring);rings.push(ring)});
     var N=900,pos=new Float32Array(N*3);
     for(var i=0;i<N;i++){var rad=2.6+Math.random()*4.6,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=rad*Math.sin(ph)*Math.cos(th);pos[i*3+1]=rad*Math.sin(ph)*Math.sin(th)*0.72-0.2;pos[i*3+2]=rad*Math.cos(ph)-1.6}
     var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    pMat=new THREE.PointsMaterial({color:new THREE.Color().setHex(0xffaa33,THREE.LinearSRGBColorSpace),size:0.06,transparent:true,opacity:0.55});
+    pMat=new THREE.PointsMaterial({color:0xffaa33,size:0.06,transparent:true,opacity:0.55});
     particles=new THREE.Points(pg,pMat);scene.add(particles);
     built=true;
   }
   function applyColors(){
     if(!built)return;
-    pMat.color.setHex(pal[0],THREE.LinearSRGBColorSpace);pMat.opacity=.55;
-    rings.forEach(function(r){r.material.color.setHex(pal[0],THREE.LinearSRGBColorSpace);r.material.opacity=.4});
-    if(keyL)keyL.color.setHex(pal[0],THREE.LinearSRGBColorSpace);
+    pMat.color.setHex(pal[0]);pMat.opacity=.55;
+    rings.forEach(function(r){r.material.color.setHex(pal[0]);r.material.opacity=.4});
+    if(keyL)keyL.color.setHex(pal[0]);
   }
   function resize(){if(!stage)return;var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;if(renderer){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}if(ctx2d&&canvas){canvas.width=w;canvas.height=h}}
   function labels(){var l=document.getElementById('stage-live');if(l)l.textContent=(typeof THREE==='undefined'?"Canvas 2D · fallback activo":"Three.js en vivo")}
@@ -43,7 +43,7 @@ declare const THREE: any;
     if(typeof THREE!=='undefined'){
       try{
         if(!built)buildScene();
-        renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+        renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
         applyColors();
       }catch(err){renderer=null;ctx2d=cv.getContext('2d')}
