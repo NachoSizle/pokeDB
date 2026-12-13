@@ -8,6 +8,7 @@ public/models/
 public/scene/
 *.log
 .DS_Store
-# Generados en prebuild por scripts/optimize-assets.mjs
+# Generados en prebuild por scripts/optimize-assets.ts (Bun)
 public/expedicion/*.min.js
 public/scene/opt/
+assets-src

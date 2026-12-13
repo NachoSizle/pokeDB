@@ -12,14 +12,14 @@
  * - En /pokemon/<id>/ todo va con defer en paralelo (el
  *   navegador descarga a la vez y ejecuta en orden).
  * Los scripts son los fieles minificados en prebuild
- * (scripts/optimize-assets.mjs); ?v= versiona la caché
+ * (scripts/optimize-assets.ts (Bun)); ?v= versiona la caché
  * inmutable de /expedicion/ — súbelo al cambiarlos.
  */
 import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-1';
+const V = 'ts-bun-sv-1';
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
