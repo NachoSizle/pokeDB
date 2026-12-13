@@ -2644,3 +2644,9 @@ body.hab-open .command .brand,body.hab-open .command-search,body.hab-open .coord
 @media (prefers-reduced-motion: reduce){
   .habitat-view.attacking .hab-bg,.habitat-view.attacking #hab-3d{transform:none;transition:none}
 }
+
+/* PERF-3: en ficha directa el mapa queda tras el hábitat; sus
+   imágenes (mundo + hoja de pines) se difieren a idle/intent de
+   vuelta (clase .map-assets en <html>, ver ExpedicionApp). */
+html[data-ficha]:not(.map-assets) .map-extension{background-image:none}
+html[data-ficha]:not(.map-assets) .map-pin .pin-sprite{background-image:none}

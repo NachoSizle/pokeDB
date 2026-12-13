@@ -97,3 +97,17 @@ medir en dispositivo real o en PageSpeed Insights sobre producción.
 - CSS muerto de fondo 1,1 MB retirado; fallback GLTF minificado.
 - GLB ya viajan Brotli en Vercel (Pikachu 190→126 KB); Draco/meshopt exigirían revalidar 151 modelos.
 - Techo CWV: home LCP local 0,9 s/CLS 0; ficha limitada por Three r147 + WebGL, medir en dispositivo real/PageSpeed, no 100 fabricado.
+
+## Perf-3 (2026-12-13, tras intentar PageSpeed)
+- PageSpeed Insights API sin clave: 429 en home/ficha × móvil/desktop;
+  medición con Lighthouse local contra el build (sin compresión del
+  servidor local; producción sirve Brotli).
+- Bug: `envFor` interno devolvía el fondo original (575 KB) además
+  del preload AVIF; ahora devuelve la variante optimizada alineada
+  con el preload (1280/1920, AVIF detectado con CSS.supports).
+- En ficha directa, mundo + hoja de pines diferidos a 9 s o al
+  volver al mapa (antes competían con el héroe 3D).
+- Lighthouse local antes→después: home móvil 69→80, home desktop
+  98→98, ficha móvil 61→64 (2.673→1.699 KiB, CLS 0,132→0,09),
+  ficha desktop 80→70–79 entre ejecuciones (2.684→1.602 KiB).
+  Scores ruidosos en VM 1,5 CPU + WebGL software; bytes sólidos.

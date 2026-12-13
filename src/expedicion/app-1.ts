@@ -247,7 +247,8 @@ function artUrl(p){return "https://raw.githubusercontent.com/PokeAPI/sprites/mas
 function shinyArtUrl(p){return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/"+p.id+".png"}
 function animSpriteUrl(p,shiny){return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/"+(shiny?"shiny/":"")+p.id+".gif"}
 var ENV_BY_TYPE={"Fuego":"/scene/env-fire.webp","Agua":"/scene/env-water.webp","Planta":"/scene/env-forest.webp","Eléctrico":"/scene/env-storm.webp","Hielo":"/scene/env-ice.webp","Bicho":"/scene/env-bug.webp","Tierra":"/scene/env-desert.webp","Roca":"/scene/env-cave.webp","Fantasma":"/scene/env-ghost.webp","Psíquico":"/scene/env-psychic.webp","Normal":"/scene/env-normal.webp","Hada":"/scene/env-fairy.webp","Veneno":"/scene/env-poison.webp","Volador":"/scene/env-sky.webp","Lucha":"/scene/env-fighting.webp","Dragón":"/scene/env-dragon.webp","Acero":"/scene/env-steel.webp","Siniestro":"/scene/env-dark.webp"};
-function envFor(p){for(var i=0;i<p.types.length;i++){if(ENV_BY_TYPE[p.types[i]])return ENV_BY_TYPE[p.types[i]]}var zz=KZ[ZONE_OF[p.id]];return zz?zz.env:"/scene/env-cosmos.webp"}
+function envOpt(src){var w=window.innerWidth<=899?1280:1920;var avif=false;try{avif=CSS.supports('background-image','image-set(url("/x.avif") type("image/avif"))')}catch(e){}return src.replace('/scene/env-','/scene/opt/env-').replace('/scene/faithful/bd47570cb0282927.webp','/scene/opt/bd47570cb0282927-'+w+'.webp').replace(/(\/scene\/opt\/env-[a-z]+)\.webp$/,'$1-'+w+(avif?'.avif':'.webp'))}
+function envFor(p){for(var i=0;i<p.types.length;i++){if(ENV_BY_TYPE[p.types[i]])return envOpt(ENV_BY_TYPE[p.types[i]])}var zz=KZ[ZONE_OF[p.id]];return envOpt(zz?zz.env:"/scene/env-cosmos.webp")}
 function artImg(p,alt){return '<img src="'+artUrl(p)+'" alt="'+(alt||"")+'" loading="lazy" onerror="this.onerror=null;this.src=\''+p.img+'\'"/>'}
 /* ===== KANTO REAL: lugares canónicos sobre el mundo 2560×1707 y hábitats con sitio para las 151 ===== */
 var KZ={
@@ -381,7 +382,8 @@ function goToZone(key){
   }else arrive();
 }
 function biomeAt(x,y){var b="Praderas de Kanto",bd=1e18;for(var k in KZ){var z=KZ[k];var d=(z.x-x)*(z.x-x)+(z.y-y)*(z.y-y);if(d<bd){bd=d;b=z.n}}return b}
-function envFor(p){for(var i=0;i<p.types.length;i++){if(ENV_BY_TYPE[p.types[i]])return ENV_BY_TYPE[p.types[i]]}var zz=KZ[ZONE_OF[p.id]];return zz?zz.env:"/scene/env-cosmos.webp"}
+function envOpt(src){var w=window.innerWidth<=899?1280:1920;var avif=false;try{avif=CSS.supports('background-image','image-set(url("/x.avif") type("image/avif"))')}catch(e){}return src.replace('/scene/env-','/scene/opt/env-').replace('/scene/faithful/bd47570cb0282927.webp','/scene/opt/bd47570cb0282927-'+w+'.webp').replace(/(\/scene\/opt\/env-[a-z]+)\.webp$/,'$1-'+w+(avif?'.avif':'.webp'))}
+function envFor(p){for(var i=0;i<p.types.length;i++){if(ENV_BY_TYPE[p.types[i]])return envOpt(ENV_BY_TYPE[p.types[i]])}var zz=KZ[ZONE_OF[p.id]];return envOpt(zz?zz.env:"/scene/env-cosmos.webp")}
 var selected=6, filter="all", query="", extraFilter="";
 var hasSel=false;
 /* Diario persistente en este navegador: los encuentros vistos
@@ -1126,7 +1128,7 @@ function renderHabitat(){
     var zb=hd.querySelectorAll('[data-zone]');
     for(var z2=0;z2<zb.length;z2++)zb[z2].addEventListener('click',function(){goToZone(this.getAttribute('data-zone'))});
     var scb=hd.querySelectorAll('[data-scene]');
-    for(var s2=0;s2<scb.length;s2++)scb[s2].addEventListener('click',function(){var t=this.getAttribute('data-scene');var b2=document.getElementById('hab-bg');if(b2&&ENV_BY_TYPE[t])b2.src=ENV_BY_TYPE[t];for(var q=0;q<scb.length;q++)scb[q].classList.toggle('on',scb[q]===this);showToast('Escena de tipo '+t+' · fondo propio')});
+    for(var s2=0;s2<scb.length;s2++)scb[s2].addEventListener('click',function(){var t=this.getAttribute('data-scene');var b2=document.getElementById('hab-bg');if(b2&&ENV_BY_TYPE[t])b2.src=envOpt(ENV_BY_TYPE[t]);for(var q=0;q<scb.length;q++)scb[q].classList.toggle('on',scb[q]===this);showToast('Escena de tipo '+t+' · fondo propio')});
     var mvb=hd.querySelectorAll('[data-move]');
     for(var mb2=0;mb2<mvb.length;mb2++)mvb[mb2].addEventListener('click',function(){useMove(p,+this.getAttribute('data-move'),this)});
     var tb=document.getElementById('hab-team-btn');

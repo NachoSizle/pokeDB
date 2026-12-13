@@ -19,7 +19,7 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-2';
+const V = 'perf-3';
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
@@ -90,20 +90,6 @@ const V = 'perf-2';
       }
     }
 
-    try{var _c=document.createElement('canvas');window.__avif=_c.toDataURL('image/avif').indexOf('data:image/avif')===0}catch(e){window.__avif=false}
-    // Fondos de hábitat responsive + artwork fiel en WebP:
-    // mismas imágenes, variante según viewport/DPR.
-    if (window.envFor) {
-      var origEnvFor = window.envFor;
-      window.envFor = function (p) {
-        var src = origEnvFor(p);
-        var w = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1400 ? 1280 : 1920;
-        return src
-          .replace('/scene/env-', '/scene/opt/env-')
-          .replace('/scene/faithful/bd47570cb0282927.webp', '/scene/opt/bd47570cb0282927-' + w + '.webp')
-          .replace(/(\/scene\/opt\/env-[a-z]+)\.webp$/, '$1-' + w + (window.__avif ? '.avif' : '.webp'));
-      };
-    }
     if (window.DATA) {
       window.DATA.forEach(function (p) {
         if (p.img && p.img.indexOf('/scene/faithful/') === 0) {
@@ -143,6 +129,9 @@ const V = 'perf-2';
     }
 
     if (initialId) {
+      var loadMapAssets = function () { document.documentElement.classList.add('map-assets'); };
+      if (window.closeHabitat) { var origClose = window.closeHabitat; window.closeHabitat = function () { loadMapAssets(); return origClose.apply(this, arguments); }; }
+      setTimeout(loadMapAssets, 9000);
       setTimeout(function () {
         if (window.selectPokemon) window.selectPokemon(initialId);
         setTimeout(function () { if (window.openHabitat) window.openHabitat(); }, 650);
