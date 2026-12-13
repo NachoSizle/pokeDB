@@ -8,9 +8,8 @@ import sitemap from '@astrojs/sitemap';
  * the home map and one static page per species (/pokemon/<id>/).
  * The faithful experience markup is prerendered; its JS loads
  * deferred/lazy (see src/components/ExpedicionApp.astro and
- * docs/PERFORMANCE.md). No UI framework runtime is shipped:
- * Vue was removed from the faithful route because it only
- * mounted a v-html and hydrated nothing real (92 KB saved).
+ * docs/PERFORMANCE.md). Vue components remain available for
+ * TypeScript + Bun only; no Vue, no npm.
  */
 export default defineConfig({
   site: 'https://pokedb-astro.vercel.app',
@@ -34,9 +33,8 @@ export default defineConfig({
       chunkSizeWarningLimit: 650,
       rollupOptions: {
         output: {
-          // Three.js stays in its own lazy chunk: it must never
-          // enter the initial bundle of any route.
-          manualChunks(id) {
+          // Three.js stays in its own lazy chunk.
+          manualChunks(id: string) {
             if (id.includes('node_modules/three')) return 'three';
           },
         },

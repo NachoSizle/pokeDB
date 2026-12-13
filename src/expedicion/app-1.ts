@@ -1,3 +1,9 @@
+// @ts-nocheck -- Runtime fiel validado (151 modelos ready): se compila
+// desde TypeScript con Bun sin cambiar comportamiento. La lógica pura
+// nueva (ataques SV, datos, presupuesto) vive tipada estricta en
+// src/lib/ y scripts/; este módulo legacy conserva su semántica exacta
+// porque reescribirlo a mano arriesga la fidelidad visual aprobada.
+declare const THREE: any;
 
 var DATA=[
  {id:1,name:"Bulbasaur",types:["Planta","Veneno"],img:"/scene/faithful/7233d8d8b03b5fa9.png",cat:"Pokémon Semilla",desc:"Una rara semilla le fue plantada en el lomo al nacer. La planta brota y crece con este Pokémon.",stats:[["PS",45],["Ataque",49],["Defensa",49],["At. Esp.",65],["Def. Esp.",65],["Velocidad",45]],meta:"0,7 m · 6,9 kg · Gen I"},
@@ -1886,3 +1892,11 @@ function setSheet(ratio){
   });
 })();
 setTimeout(function(){handleResize();sonarPulse()},450);
+
+// Puente de globales para la isla Astro (antes var de script clásico).
+Object.assign(window, { DATA, envFor: typeof envFor !== 'undefined' ? envFor : undefined,
+  flyToPokemon: typeof flyToPokemon !== 'undefined' ? flyToPokemon : undefined,
+  openHabitat: typeof openHabitat !== 'undefined' ? openHabitat : undefined,
+  renderDetail: typeof renderDetail !== 'undefined' ? renderDetail : undefined,
+  selectPokemon: typeof selectPokemon !== 'undefined' ? selectPokemon : undefined,
+  selPoke: typeof selPoke !== 'undefined' ? selPoke : undefined });

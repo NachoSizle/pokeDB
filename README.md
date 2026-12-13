@@ -5,23 +5,23 @@
 **Los 151 Pokémon de Kanto en un mapa vivo, con modelo 3D de Pokémon GO en cada ficha.**
 
 [![Astro](https://img.shields.io/badge/Astro-SSG-ff5d01?logo=astro&logoColor=white)](https://astro.build)
+[![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Three.js](https://img.shields.io/badge/Three.js-lazy-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-home%2063%20m%C3%B3vil%20%C2%B7%20LCP%200%2C9s-blue)](#rendimiento-medido)
 
-[Demo](https://pokedb-astro.vercel.app) · [Modelos 3D](docs/MODELS.md) · [Arquitectura](docs/ARCHITECTURE.md)
+[Demo](https://pokedb-astro.vercel.app) · [Modelos 3D](docs/MODELS.md) · [Arquitectura](#arquitectura)
 
 </div>
 
-> **Restauración fiel (2026-12-12):** la primera conversión
+> **Restauración fiel (2026-12-12):** la primera conversión a Astro+Vue
 > reconstruyó una versión simplificada que no se parecía a la propuesta
 > validada. Esta versión sirve la experiencia exacta de `propuesta-visual`
 > (markup, CSS y JS originales, externalizados sin rediseñar: data-URIs a
 > `/scene/*`, modelos a `/models/*`, FX a `/scene/fx/*`) dentro de Astro
-> SSG, con el markup prerenderizado y el JS fiel cargado diferido/lazy.
-> Home y 151 fichas prerenderizadas; `/pokemon/<id>/` abre la ficha fiel
-> de esa especie. Vue se retiró de la ruta fiel: solo montaba un
-> `v-html` y no hidrataba nada real (92 KB ahorrados, rendimiento primero).
+> SSG + un componente Vue 3 (`ExpedicionApp`) que monta la isla y carga
+> los scripts exactos en orden. Home y 151 fichas prerenderizadas;
+> `/pokemon/<id>/` abre la ficha fiel de esa especie.
 
 ---
 
@@ -70,16 +70,16 @@ versionada `?v=pipeline-20`, sin Git LFS ni CDN externo. Inventario sha256 en
 
 ```
 Astro (SSG) ── 152 rutas prerenderizadas, cero servidor
- ├─ /                  markup prerenderizado + app-1.min.js (mapa,
- │                     búsqueda, radar, diario) — Three.js NO se descarga
+ ├─ /                  markup SSR + app-1.min.js (mapa, búsqueda,
+ │                     radar, diario) — Three.js NO se descarga
  └─ /pokemon/<id>/     ficha fiel; Three + GLTF + app-2/3 en
                        paralelo con defer, GLB de Pokémon GO
 
 ExpedicionApp.astro ── monta el markup exacto y orquesta la carga:
                        hábitat 3D lazy al primer intent/vuelo,
                        prefetch en idle, fondos responsive.
-Sin runtime UI ─────── Vue retirado de la ruta fiel (solo montaba
-                       un v-html); JS fiel optimizado y diferido.
+Vue 3 ── componentes reutilizables en src/components/*.vue
+         (la ruta fiel no los necesita: no se descargan)
 ```
 
 Decisiones clave:
@@ -93,7 +93,7 @@ Decisiones clave:
 | Imágenes responsive generadas (sharp) | Mapa LCP 666→199/365 KB, fondos y artwork en WebP a su tamaño |
 | Hoja de sprites de pines | 151 peticiones externas → 1 imagen de 264 KB |
 | Fuentes auto-hospedadas (Fontsource) | Cero CSS bloqueante de Google Fonts |
-| Presupuesto en `npm run budget` | El rendimiento no depende de la buena voluntad |
+| Presupuesto en `bun run budget` | El rendimiento no depende de la buena voluntad |
 
 ## Rendimiento medido
 
@@ -117,23 +117,23 @@ Three.js como suelo de la ficha y assets externos de PokeAPI.
 ## Arranque
 
 ```bash
-npm install
-npm run dev        # desarrollo
-npm run build      # 152 páginas estáticas en dist/
-npm run preview    # servir el build
-npm run check      # astro check (TypeScript strict)
-npm test           # datos: 151 especies, evoluciones, registro de modelos
-npm run budget     # presupuestos de bundle + fichas prerenderizadas
-npm run lighthouse # Lighthouse local (requiere Chrome + lighthouse)
+bun install
+bun run dev        # desarrollo
+bun run build      # 152 páginas estáticas en dist/
+bun run preview    # servir el build
+bun run check      # astro check + tsc (TypeScript strict)
+bun test           # datos: 151 especies, evoluciones, registro de modelos
+bun run budget     # presupuestos de bundle + fichas prerenderizadas
+bun run lighthouse # Lighthouse local (requiere Chrome + lighthouse)
 ```
 
 Modelos 3D y escena (se decodifican solos en `prebuild`):
 
 ```bash
-npm run assets:decode            # assets-src/ -> public/, verificado
+bun run assets:decode            # assets-src/ -> public/, verificado
 node scripts/verify-assets.mjs   # 370 archivos, 302 GLB, sha256
 # o apunta los modelos a un CDN externo:
-PUBLIC_MODEL_BASE_URL=https://tu-cdn.example npm run build
+PUBLIC_MODEL_BASE_URL=https://tu-cdn.example bun run build
 ```
 
 ## Despliegue
@@ -148,16 +148,16 @@ modelos según [docs/MODELS.md](docs/MODELS.md).
 ```
 src/
   pages/        index.astro · pokemon/[id].astro (×151 en build)
-  layouts/      ExpedicionLayout.astro · BaseLayout.astro
-  components/   ExpedicionApp.astro (markup fiel + carga diferida)
-  expedicion/   markup.html exacto de la propuesta validada
+  layouts/      BaseLayout.astro (SEO, OG, preconnect)
+  components/   KantoMap · ModelViewer · FichaTabs · TypeBadge ·
+                StatBars · EvolutionChain   (Vue 3, reutilizables)
   lib/          types.ts · data.ts · light.ts · store.ts
   data/         pokedb.json · map-pokemon.json · cities.json ·
                 type-chart.json · model-pipeline.json
-  styles/       expedicion.css (sistema visual Expedición)
-scripts/        decode-assets · optimize-assets · bundle-budget
+  styles/       global.css (sistema visual Expedición)
+scripts/        bundle-budget · lighthouse · sync-models
 tests/          integridad de datos
-docs/           ARCHITECTURE.md · PERFORMANCE.md · MODELS.md
+docs/           MODELS.md — pipeline y estrategia de assets
 ```
 
 ## Créditos y aviso

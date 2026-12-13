@@ -14,9 +14,8 @@
  * Todo es regenerable: si la salida existe y es más nueva que la
  * fuente se omite (FORCE_OPTIMIZE=1 para rehacer).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
-import { minify } from 'terser';
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import sharp from 'sharp';
 
 const root = process.cwd();
@@ -24,31 +23,41 @@ const pub = join(root, 'public');
 const optDir = join(pub, 'scene/opt');
 mkdirSync(optDir, { recursive: true });
 const force = !!process.env.FORCE_OPTIMIZE;
-const fresh = (src, out) =>
+const fresh = (src: string, out: string): boolean =>
   !force && existsSync(out) && statSync(out).mtimeMs >= statSync(src).mtimeMs;
-const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+const kb = (n: number): string => `${(n / 1024).toFixed(0)} KB`;
 
-/* ---------- 1. JS minificado ---------- */
-for (const name of ['app-1', 'app-2', 'app-3', 'gltf-loader']) {
-  const src = join(pub, `expedicion/${name}.js`);
+/* ---------- 1. TS fiel compilado+minificado con Bun ---------- */
+const jobs: Promise<void>[] = [];
+for (const name of ['app-1', 'app-2', 'app-3']) {
+  const src = join(root, `src/expedicion/${name}.ts`);
   const out = join(pub, `expedicion/${name}.min.js`);
   if (fresh(src, out)) continue;
-  const code = readFileSync(src, 'utf8');
-  const { code: min } = await minify(code, {
-    compress: { passes: 2 },
-    mangle: true,
-    format: { comments: false },
-  });
-  writeFileSync(out, min);
-  console.log(`[opt] ${name}.js ${kb(code.length)} -> ${name}.min.js ${kb(min.length)}`);
+  jobs.push((async () => {
+    const res = await Bun.build({ entrypoints: [src], target: 'browser', format: 'iife', minify: { whitespace: true, identifiers: true, syntax: true } });
+    if (!res.success) throw new Error(res.logs.map(String).join('\n'));
+    const code = await res.outputs[0]!.text();
+    writeFileSync(out, code);
+    console.log(`[opt] ${name}.ts -> ${name}.min.js ${kb(code.length)}`);
+  })());
 }
+{
+  const src = join(pub, 'expedicion/gltf-loader.js');
+  const out = join(pub, 'expedicion/gltf-loader.min.js');
+  if (!fresh(src, out)) jobs.push((async () => {
+    const res = await Bun.build({ entrypoints: [src], target: 'browser', format: 'iife', minify: true });
+    if (!res.success) throw new Error(res.logs.map(String).join('\n'));
+    writeFileSync(out, await res.outputs[0]!.text());
+  })());
+}
+await Promise.all(jobs);
 
 /* ---------- 2. Fondos responsive ---------- */
-async function variant(src, outName, width, quality) {
+async function variant(src: string, outName: string, width: number, quality: number): Promise<void> {
   const out = join(optDir, outName);
   if (fresh(src, out)) return;
   const meta = await sharp(src).metadata();
-  const w = Math.min(width, meta.width);
+  const w = Math.min(width, meta.width ?? width);
   await sharp(src)
     .resize({ width: w })
     .webp({ quality, effort: 4 })
@@ -63,11 +72,11 @@ await variant(world, 'kanto-world-2992.webp', 2992, 82);
 
 // Entornos de hábitat (fondo de ficha) + fondo fiel de pradera.
 const envs = readdirSync(join(pub, 'scene')).filter((f) => /^env-.*\.webp$/.test(f));
-for (const f of envs) {
+await Promise.all(envs.flatMap((f) => {
   const stem = f.replace(/\.webp$/, '');
-  await variant(join(pub, 'scene', f), `${stem}-1280.webp`, 1280, 80);
-  await variant(join(pub, 'scene', f), `${stem}-1920.webp`, 1920, 82);
-}
+  return [variant(join(pub, 'scene', f), `${stem}-1280.webp`, 1280, 80),
+          variant(join(pub, 'scene', f), `${stem}-1920.webp`, 1920, 82)];
+}));
 await variant(
   join(pub, 'scene/faithful/bd47570cb0282927.webp'),
   'bd47570cb0282927-1280.webp', 1280, 80,
@@ -90,10 +99,10 @@ for (const f of readdirSync(join(pub, 'scene/faithful')).filter((f) => f.endsWit
 const sheetOut = join(optDir, 'pin-sprites.webp');
 if (force || !existsSync(sheetOut)) {
   const COLS = 13, CELL = 96, ROWS = Math.ceil(151 / COLS);
-  const tiles = [];
+  const tiles: {input: Buffer; left: number; top: number}[] = [];
   for (let id = 1; id <= 151; id++) {
     const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
-    let buf = null;
+    let buf: Buffer | null = null;
     for (let attempt = 0; attempt < 3 && !buf; attempt++) {
       try {
         const r = await fetch(url);

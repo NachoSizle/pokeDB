@@ -19,7 +19,7 @@ validados: mismo markup, mismo CSS, mismo JS de la experiencia
 | Fuentes | CSS bloqueante de Google Fonts + woff2 externos | Archivo + IBM Plex Mono auto-hospedadas (subset latin/latin-ext, `display: swap`, preload de las críticas) |
 | FX de ataques | 46 PNG precargados al cargar app-3 (también en home) | Precarga en idle, solo dentro de la ficha |
 | Caché | `/expedicion/*` inmutable sin versión | Inmutable + `?v=perf-1` (subir la versión al cambiar los scripts) |
-| Presupuesto | Techos genéricos | `npm run budget`: JS home/hábitat, CSS, HTML, mapa LCP, hoja de sprites, home sin Three, 151 fichas |
+| Presupuesto | Techos genéricos | `bun run budget`: JS home/hábitat, CSS, HTML, mapa LCP, hoja de sprites, home sin Three, 151 fichas |
 
 Generación en `prebuild` (`scripts/optimize-assets.mjs`, sharp +
 terser): variantes en `public/scene/opt/` y `*.min.js`, todo
@@ -77,3 +77,15 @@ medir en dispositivo real o en PageSpeed Insights sobre producción.
   posible pero multiplica los assets versionados.
 - AVIF para fondos/mapa daría otro ~30 % en imágenes a cambio de
   builds más lentos y decodificación más cara en móvil.
+
+## TypeScript + Bun (ts-bun-sv-1)
+
+- Todo el código propio en TypeScript: runtime fiel en `src/expedicion/app-*.ts`
+  compilado y minificado con `Bun.build` en prebuild (paralelo), scripts y
+  tests en `.ts`, config Astro en `astro.config.ts`. Sin npm: `bun.lock`,
+  `packageManager: bun@1.4.4`, Vercel instala/compila con Bun.
+- Tests unitarios con `bun test` (datos + secuencia de ataques
+  Escarlata/Púrpura en `src/lib/attacks.ts`).
+- Ataques: banner «¡X usó Y!», zoom/corte de cámara SV, carga, impacto
+  con hitstop y retorno, sobre las coreografías por arquetipo existentes.
+  Sin assets del juego: timing/cámara/texto fieles, efectos procedurales.

@@ -2634,3 +2634,13 @@ body.hab-open .command .brand,body.hab-open .command-search,body.hab-open .coord
   background-image:url("/scene/opt/pin-sprites.webp");
   background-size:1300% 1200%;background-repeat:no-repeat;
   filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+
+/* Cámara Escarlata/Púrpura durante ataques: zoom/corte suave
+   sobre fondo y escenario 3D; la UI de la ficha no se mueve. */
+.habitat-view.attacking .hab-bg,.habitat-view.attacking #hab-3d{
+  transform:var(--sv-cam,none);transform-origin:46% 54%;
+  transition:transform .12s linear;will-change:transform;
+}
+@media (prefers-reduced-motion: reduce){
+  .habitat-view.attacking .hab-bg,.habitat-view.attacking #hab-3d{transform:none;transition:none}
+}

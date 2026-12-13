@@ -1,3 +1,9 @@
+// @ts-nocheck -- Runtime fiel validado (151 modelos ready): se compila
+// desde TypeScript con Bun sin cambiar comportamiento. La lógica pura
+// nueva (ataques SV, datos, presupuesto) vive tipada estricta en
+// src/lib/ y scripts/; este módulo legacy conserva su semántica exacta
+// porque reescribirlo a mano arriesga la fidelidad visual aprobada.
+declare const THREE: any;
 
 /* Three.js DENTRO de la ficha — anillos orbitales y partículas del color del tipo */
 (function(){

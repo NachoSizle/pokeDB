@@ -20,14 +20,14 @@ const BUDGETS = {
   pinSheet: 700_000, // 151 sprites en 1 imagen
 };
 
-async function size(rel) {
+async function size(rel: string): Promise<number> {
   return stat(join(dist, rel)).then((s) => s.size).catch(() => 0);
 }
-async function gzipSize(rel) {
+async function gzipSize(rel: string): Promise<number> {
   return readFile(join(dist, rel)).then((b) => gzipSync(b).length).catch(() => 0);
 }
-async function walk(dir) {
-  const out = [];
+async function walk(dir: string): Promise<string[]> {
+  const out: string[] = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) out.push(...await walk(p));
@@ -48,7 +48,7 @@ const habitatJs =
   (await gzipSize('expedicion/app-2.min.js')) +
   (await gzipSize('expedicion/app-3.min.js'));
 
-const checks = [
+const checks: [string, number, number][] = [
   ['JS home (app-1.min) gzip', await gzipSize('expedicion/app-1.min.js'), BUDGETS.homeJsGzip],
   ['JS hábitat lazy gzip', habitatJs, BUDGETS.habitatJsGzip],
   ['CSS gzip', cssGzip, BUDGETS.cssGzip],

@@ -10,16 +10,16 @@ import { gunzipSync } from 'node:zlib';
 const root = process.cwd();
 const EXPECTED_TAR_SHA256 =
   '58a06aebe8e6baf56d444a5e0922b0a920eb2029eea3d8727afc450990d28a5a';
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+const sha256 = (buf: Buffer): string => createHash('sha256').update(buf).digest('hex');
 
 const manifest = JSON.parse(
   readFileSync(join(root, 'docs/assets-manifest.json'), 'utf8'),
 );
-const expected = new Map(manifest.files.map((f) => [f.path, f]));
+const expected = new Map<string, {path:string;bytes:number;sha256:string}>(manifest.files.map((f: {path:string;bytes:number;sha256:string}) => [f.path, f]));
 
 // Si ya están decodificados y verifican, no repetir trabajo (dev local).
 const faithfulMeta = JSON.parse(readFileSync(join(root, 'docs/faithful-assets.json'), 'utf8'));
-const faithfulPaths = faithfulMeta.files.map((f) => 'public' + f);
+const faithfulPaths = faithfulMeta.files.map((f: string) => 'public' + f);
 const alreadyOk = [...expected.keys(), ...faithfulPaths].every((p) => existsSync(join(root, p)));
 if (alreadyOk && !process.env.FORCE_ASSETS_DECODE) {
   console.log(`[assets] ${expected.size} archivos ya presentes, omito decodificación`);
@@ -41,12 +41,12 @@ if (sha256(tarGz) !== EXPECTED_TAR_SHA256) {
 const tar = gunzipSync(tarGz);
 
 // Parser tar (ustar + pax path + GNU longname), sin dependencias.
-function parseTar(buf) {
-  const files = new Map();
+function parseTar(buf: Buffer): Map<string, Buffer> {
+  const files = new Map<string, Buffer>();
   let off = 0;
-  let longName = null;
-  let paxPath = null;
-  const str = (a, b) => buf.toString('utf8', a, b).replace(/\0.*$/, '');
+  let longName: string | null = null;
+  let paxPath: string | null = null;
+  const str = (a: number, b: number): string => buf.toString('utf8', a, b).replace(/\0.*$/, '');
   while (off + 512 <= buf.length) {
     const name = str(off, off + 100);
     if (!name) break;

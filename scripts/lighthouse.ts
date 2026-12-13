@@ -15,7 +15,7 @@ try {
       '--only-categories=performance,accessibility,best-practices,seo',
       '--output=json', `--output-path=lighthouse${path.replaceAll('/', '-')}.json`,
       '--chrome-flags=--headless=new --no-sandbox'], { stdio: 'inherit' });
-    await new Promise((resolve, reject) => lh.on('close', (c) => (c ? reject(new Error(`lighthouse ${c}`)) : resolve())));
+    await new Promise<void>((resolve, reject) => lh.on('close', (c) => (c ? reject(new Error(`lighthouse ${c}`)) : resolve())));
   }
 } finally {
   server.kill();
