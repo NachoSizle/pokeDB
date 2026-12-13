@@ -62,7 +62,7 @@ Viven versionados en este repo como base64 troceado en `assets-src/`
 (18 trozos) y se decodifican a `public/models/` + `public/scene/` en
 `prebuild`, con verificación sha256 del paquete y de cada archivo:
 Vercel los sirve del mismo dominio con caché inmutable y URL
-versionada `?v=pipeline-20`, sin Git LFS ni CDN externo. Inventario sha256 en
+versionada `?v=perf-4` (GLB comprimidos con Draco en prebuild desde la fuente pipeline-20), sin Git LFS ni CDN externo. Inventario sha256 en
 `docs/assets-manifest.json`. Detalle y reglas en
 [docs/MODELS.md](docs/MODELS.md).
 
