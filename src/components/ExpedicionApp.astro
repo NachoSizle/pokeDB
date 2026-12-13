@@ -19,7 +19,7 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-6'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
+const V = 'perf-7'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
@@ -41,27 +41,61 @@ const V = 'perf-6'; // revert perf-4 (regresión) + fix mapa; bump anti-caché i
       '/expedicion/app-2.min.js?v=' + V,
       '/expedicion/app-3.min.js?v=' + V,
     ];
-    var habitatReady = !!window.HabStage;
+    // Listo = globales reales, no solo que un script haya
+    // descargado: una mezcla de caché puede dejar HabStage sin
+    // definir o THREE sin GLTFLoader y la ficha vacía.
+    function habitatOk() {
+      return !!(window.HabStage && window.THREE && window.THREE.GLTFLoader);
+    }
+    var habitatReady = habitatOk();
     var habitatPromise = null;
 
-    function loadScript(src) {
+    function loadScript(src, retry) {
       return new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = src;
+        s.src = retry ? src + '&r=' + retry : src;
         s.async = false; // descarga en paralelo, ejecución en orden
-        s.onload = resolve;
-        s.onerror = function () { reject(new Error('No se pudo cargar ' + src)); };
+        var timer = setTimeout(function () { reject(new Error('Timeout ' + src)); }, 15000);
+        s.onload = function () { clearTimeout(timer); resolve(); };
+        s.onerror = function () { clearTimeout(timer); reject(new Error('No se pudo cargar ' + src)); };
         document.head.appendChild(s);
       });
     }
     function ensureHabitat() {
-      if (habitatReady) return Promise.resolve();
+      if (habitatReady && habitatOk()) return Promise.resolve();
+      habitatReady = false;
       if (!habitatPromise) {
-        habitatPromise = Promise.all(HABITAT.map(loadScript)).then(function () {
-          habitatReady = true;
-        });
+        habitatPromise = Promise.all(HABITAT.map(function (src) { return loadScript(src, 0); }))
+          .then(function () {
+            if (habitatOk()) { habitatReady = true; return; }
+            // Reintento secuencial con cache-bust: rompe cualquier
+            // mezcla de versiones servida desde caché inmutable.
+            var chain = Promise.resolve();
+            HABITAT.forEach(function (src) {
+              chain = chain.then(function () { return loadScript(src, 1); });
+            });
+            return chain.then(function () {
+              if (!habitatOk()) throw new Error('Hábitat incompleto tras reintento');
+              habitatReady = true;
+            });
+          })
+          .catch(function (err) { habitatPromise = null; throw err; });
       }
       return habitatPromise;
+    }
+    // BFCache: una página restaurada puede traer JS de una
+    // versión anterior mezclado con HTML nuevo. Recargar una vez.
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) location.reload();
+    });
+    if (window.visualViewport) {
+      var vvTimer = null;
+      window.visualViewport.addEventListener('resize', function () {
+        clearTimeout(vvTimer);
+        vvTimer = setTimeout(function () {
+          if (window.HabStage && window.HabStage.relayout) window.HabStage.relayout();
+        }, 120);
+      });
     }
     // Prefetch = solo descarga (sin parsear) al primer intent.
     var prefetched = false;
@@ -110,9 +144,29 @@ const V = 'perf-6'; // revert perf-4 (regresión) + fix mapa; bump anti-caché i
     if (window.openHabitat) {
       var origOpen = window.openHabitat;
       window.openHabitat = function () {
-        if (habitatReady) return origOpen.apply(this, arguments);
         var self = this, args = arguments;
-        return ensureHabitat().then(function () { return origOpen.apply(self, args); });
+        var opened = false;
+        var openOnce = function () {
+          if (opened) return;
+          opened = true;
+          var r = origOpen.apply(self, args);
+          // Watchdog: si a los 14 s el modelo no es visible,
+          // reintentar una vez con el hábitat verificado. Nunca
+          // dejar halo + pedestal vacío sin salida.
+          setTimeout(function () {
+            var hv = document.getElementById('habitat-view');
+            if (!hv || !hv.classList.contains('open')) return;
+            if (window.HabStage && window.HabStage.isModelVisible && window.HabStage.isModelVisible()) return;
+            ensureHabitat().then(function () {
+              if (window.HabStage && window.selPoke) window.HabStage.setPokemon(window.selPoke());
+            }).catch(function () {});
+          }, 14000);
+          return r;
+        };
+        if (habitatReady && habitatOk()) return openOnce();
+        // La ficha abre aunque el hábitat falle: sprite de
+        // reserva y estado visible, nunca pantalla muerta.
+        return ensureHabitat().then(openOnce).catch(openOnce);
       };
     }
     if (window.renderDetail) {

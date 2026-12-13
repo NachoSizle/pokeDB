@@ -391,7 +391,7 @@ footer a{color:var(--lime);font-family:"IBM Plex Mono",monospace;font-size:11px;
 
 /* ============ NOVEDADES: ciclo solar, evoluciones, equipo, variante ============ */
 .map-viewport.time-dusk .map-world{filter:sepia(.28) hue-rotate(-14deg) brightness(.92) saturate(1.15)}
-.map-viewport.time-night .map-world{filter:brightness(.68) saturate(1.12) hue-rotate(16deg)}
+.map-viewport.time-night .map-world{filter:brightness(.80)}
 .map-viewport.time-night .map-rays{opacity:.25}
 .evo-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .evo-chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:4px 11px 4px 5px;font-weight:800;font-size:12px;min-height:40px}
@@ -1048,17 +1048,17 @@ html[data-solar="night"] .map-solar::after{opacity:.8}
 html[data-solar="dawn"] .map-world{filter:sepia(.34) hue-rotate(-18deg) saturate(1.28) brightness(.97)}
 html[data-solar="day"] .map-world{filter:brightness(1.04) saturate(1.06)}
 html[data-solar="dusk"] .map-world{filter:sepia(.46) hue-rotate(-26deg) saturate(1.42) brightness(.84)}
-html[data-solar="night"] .map-world{filter:brightness(.52) saturate(.92) hue-rotate(18deg)}
+html[data-solar="night"] .map-world{filter:brightness(.78)}
 html[data-solar="dawn"] .map-solar{background:linear-gradient(180deg,rgba(244,114,182,.20),transparent 42%,rgba(251,146,60,.16))}
 html[data-solar="dusk"] .map-solar{background:linear-gradient(180deg,rgba(124,58,237,.24),transparent 40%,rgba(225,29,72,.22))}
-html[data-solar="night"] .map-solar{background:linear-gradient(180deg,rgba(15,23,64,.42),transparent 46%,rgba(2,6,23,.38))}
+html[data-solar="night"] .map-solar{background:linear-gradient(180deg,rgba(15,23,64,.22),transparent 46%,rgba(2,6,23,.20))}
 html[data-solar="night"] .map-rays{opacity:.14}
 html[data-solar="night"] .map-clouds i{background:radial-gradient(ellipse,rgba(148,163,184,.20),transparent 68%)}
 html[data-solar="night"] .map-pin.mini{box-shadow:0 0 14px rgba(190,242,100,.55),0 8px 14px rgba(0,0,0,.45)}
 html[data-solar="night"] .city-label{background:rgba(8,14,32,.78);border-color:rgba(191,219,254,.55)}
 html[data-solar="dawn"] .hab-bg{filter:sepia(.30) hue-rotate(-14deg) saturate(1.24) brightness(.98)}
 html[data-solar="dusk"] .hab-bg{filter:sepia(.42) hue-rotate(-22deg) saturate(1.38) brightness(.82)}
-html[data-solar="night"] .hab-bg{filter:brightness(.54) saturate(.9) hue-rotate(16deg)}
+html[data-solar="night"] .hab-bg{filter:brightness(.74)}
 html[data-solar="dawn"] .hab-tint{background:linear-gradient(180deg,rgba(244,114,182,.22),transparent 36%,transparent 58%,rgba(67,20,7,.5))}
 html[data-solar="dusk"] .hab-tint{background:linear-gradient(180deg,rgba(88,28,135,.30),transparent 36%,transparent 56%,rgba(69,10,10,.55))}
 html[data-solar="night"] .hab-tint{background:linear-gradient(180deg,rgba(15,23,64,.44),transparent 38%,transparent 58%,rgba(2,6,23,.62))}
@@ -2623,9 +2623,9 @@ body.hab-open .command .brand,body.hab-open .command-search,body.hab-open .coord
    hoja de sprites de pines. Generadas en prebuild por
    scripts/optimize-assets.mjs en /scene/opt/.
    ============================================================ */
-.map-extension{background-image:image-set(url("/scene/opt/kanto-world-2048.avif") type("image/avif"),url("/scene/opt/kanto-world-2048.webp") type("image/webp"))}
+.map-extension{background-image:url("/scene/opt/kanto-world-2048.webp");background-image:-webkit-image-set(url("/scene/opt/kanto-world-2048.avif") type("image/avif"),url("/scene/opt/kanto-world-2048.webp") type("image/webp"));background-image:image-set(url("/scene/opt/kanto-world-2048.avif") type("image/avif"),url("/scene/opt/kanto-world-2048.webp") type("image/webp"))}
 @media(min-width:900px){
-  .map-extension{background-image:image-set(url("/scene/opt/kanto-world-2992.avif") type("image/avif"),url("/scene/opt/kanto-world-2992.webp") type("image/webp"))}
+  .map-extension{background-image:url("/scene/opt/kanto-world-2992.webp");background-image:-webkit-image-set(url("/scene/opt/kanto-world-2992.avif") type("image/avif"),url("/scene/opt/kanto-world-2992.webp") type("image/webp"));background-image:image-set(url("/scene/opt/kanto-world-2992.avif") type("image/avif"),url("/scene/opt/kanto-world-2992.webp") type("image/webp"))}
 }
 @media(min-width:2200px){
   .map-extension{background-image:url("/scene/kanto-world.webp")}

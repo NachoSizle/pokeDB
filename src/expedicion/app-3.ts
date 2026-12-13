@@ -1733,7 +1733,21 @@ declare const THREE: any;
   function ensure(){
     if(renderer||glFailed)return;
     if(typeof THREE!=='undefined'){
-      try{build();renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;applyColors();resize()}
+      try{build();
+        try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,premultipliedAlpha:false})}
+        catch(e1){renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false,alpha:true,premultipliedAlpha:false,powerPreference:'low-power'})}
+        /* Móvil: DPR 2 en canvas pantalla completa + mapa gigante
+           presiona la memoria de Safari y pierde el contexto. */
+        var dprCap=(window.innerWidth<=820||window.matchMedia('(pointer:coarse)').matches)?1.5:2;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,dprCap));
+        renderer.setClearColor(0x000000,0);if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;applyColors();resize();
+        if(canvas&&!canvas._ctxGuard){canvas._ctxGuard=true;
+          canvas.addEventListener('webglcontextlost',function(ev){ev.preventDefault();
+            if(curP)fallbackModel(curP,'El contexto 3D se perdió en este dispositivo · sprite animado');
+          });
+          canvas.addEventListener('webglcontextrestored',function(){glFailed=false;renderer=null;ensure();if(curP)loadModel(curP,{appear:true})});
+        }
+      }
       catch(err){renderer=null;glFailed=true}
     }else{glFailed=true}
   }
@@ -1827,7 +1841,12 @@ declare const THREE: any;
          ni queda tapado por la hoja o los controles. */
       bottom=tabs?relBox(tabs).top-66:H-420;
       top=mHead?relBox(mHead).bottom+6:176;
-      if(bottom-top<130)top=Math.max(120,bottom-130);
+      /* Medidas imposibles (hoja a medio montar, toolbar de
+         Safari cambiando el alto): acotar a la pantalla real
+         para que modelo y pedestal nunca nazcan hundidos. */
+      bottom=clamp(bottom,240,H-120);
+      top=clamp(top,90,bottom-130);
+      if(bottom-top<130)top=Math.max(90,bottom-130);
     }else{
       /* v43 escritorio: la zona protagonista es el arco libre entre
          identidad y datos. Su techo queda bajo el número que corona
@@ -2211,6 +2230,10 @@ declare const THREE: any;
   function preloadNeighbors(p){
     try{
       if(typeof THREE==='undefined'||!THREE.GLTFLoader)return;
+      /* En móvil no parsear 3 modelos extra: memoria y contexto
+         WebGL de Safari primero; la navegación carga bajo demanda. */
+      if(window.innerWidth<=820||window.matchMedia('(pointer:coarse)').matches)return;
+      if(navigator.connection&&navigator.connection.saveData)return;
       var jobs=[];
       var shinyNow=!!window.shinyOn&&!modelForceRegular;
       if(p.id<151)jobs.push({id:p.id+1,shiny:shinyNow});
@@ -3636,7 +3659,7 @@ declare const THREE: any;
        corrección (la prueba de golpe #003–#009 se vio sin
        aplicar en el dispositivo de Nacho pese a estar en el
        registro; en carga fresca la cara salía compuesta). */
-    if(MODEL_PIPELINE[p.id])url+='?v=perf-6';
+    if(MODEL_PIPELINE[p.id])url+='?v=perf-7';
     return url;
   }
   var modelLibsPromise=null;
@@ -3650,7 +3673,7 @@ declare const THREE: any;
   function ensureModelLibs(){
     if(typeof THREE!=='undefined'&&THREE.GLTFLoader)return Promise.resolve();
     if(!modelLibsPromise){
-      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js?v=perf-6')
+      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js?v=perf-7')
         .catch(function(err){modelLibsPromise=null;throw err});
     }
     return modelLibsPromise;
@@ -3765,6 +3788,8 @@ declare const THREE: any;
     sizeSprite();resizeModel();
   }
   window.addEventListener('resize',resize);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+  window.addEventListener('orientationchange',function(){setTimeout(resize,250)});
 
   /* ================= ATAQUES ================= */
   var particles=[],fxRings=[],slashes=[],atk=null,shakeAmp=0;
@@ -5035,8 +5060,11 @@ declare const THREE: any;
            inscripción, una holgura mínima genérica contra el
            hundido del idle. El contacto medido en el parseo
            (mínimo verdadero) pone el cero en la superficie. */
-        var restLift=((pipeCfg&&pipeCfg.restLift!=null)?pipeCfg.restLift:0.003)
-          *(modelSize?modelSize.y*frameScale:0);
+        var restFrac=(pipeCfg&&pipeCfg.restLift!=null)?pipeCfg.restLift:0.003;
+        /* En móvil un restLift muy negativo (Goldeen -0,18) hunde
+           el cuerpo tras pedestal y botones: suelo de -0,03. */
+        if(!deskScene&&restFrac<-0.03)restFrac=-0.03;
+        var restLift=restFrac*(modelSize?modelSize.y*frameScale:0);
         modelGroup.position.set(stageCx-offX+(apX+sw.px+am.x+shakeX+capDx)*wpp,
           pedTopY+pedBob+restLift+modelBob+(-hopY-am.y-shakeY-capDy)*wpp,-offZ);
         /* Vida procedural de cuerpo entero (#004 Charmander,
@@ -5106,6 +5134,10 @@ declare const THREE: any;
          el mismo Pokémon en el sitio. */
       if(dir!=='keep'){backView=false;modelYaw=modelYawFor(p);modelTargetYaw=modelYawFor(p);modelPitch=modelPitchFor(p);if(!sameSpecies)modelScaleCur=0;updateBackBtn()}
       ensure();applyColors();resize();
+      /* La hoja/toolbar asientan tras abrir: remediar y
+         reencajar para que el héroe no quede hundido. */
+      requestAnimationFrame(function(){resize()});
+      setTimeout(function(){resize()},420);
       loadModel(p,{appear:!sameSpecies});
     },
     setBack:function(b){if(!!b!==backView){if((modelVisible||modelLoading)&&backBtn)backBtn.click();else doTurn()}},

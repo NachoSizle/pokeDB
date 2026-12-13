@@ -40,7 +40,10 @@ declare const THREE: any;
     canvas=cv;stage=st;ctx2d=null;
     if(renderer){try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer=null}
     st.addEventListener('pointermove',function(e){var r=st.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2});
-    if(typeof THREE!=='undefined'){
+    /* En móvil no crear un segundo contexto WebGL: compite por
+       memoria con el hábitat y Safari pierde el principal. */
+    var coarse=window.innerWidth<=820||window.matchMedia('(pointer:coarse)').matches;
+    if(typeof THREE!=='undefined'&&!coarse){
       try{
         if(!built)buildScene();
         renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
