@@ -13,10 +13,12 @@ import plex400Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-
 import plex500Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2?url';
 import plex600Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-600-normal.woff2?url';
 import plex700Ext from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-700-normal.woff2?url';
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; initialId?: number; env?: string }
 const {
   title = 'PokéDB — Atlas de Kanto · Las 151 especies localizadas',
   description = 'Expedición: recorre Kanto, encuentra a los 151 Pokémon de la primera generación en su hábitat, usa el Poké Radar y abre fichas con modelo 3D de Pokémon GO.',
+  initialId,
+  env,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -58,9 +60,16 @@ const fontCss = `
     <link rel="preload" as="font" type="font/woff2" href={plex700} crossorigin />
     {/* LCP: el mundo de Kanto, variante según viewport (antes se
         precargaba un mapa de 1,1 MB que el CSS ya no usa). */}
-    <link rel="preload" as="image" href="/scene/opt/kanto-world-2048.webp" media="(max-width: 899px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/scene/opt/kanto-world-2992.webp" media="(min-width: 900px) and (max-width: 2199px)" fetchpriority="high" />
+    {!initialId && <>
+    <link rel="preload" as="image" type="image/avif" href="/scene/opt/kanto-world-2048.avif" media="(max-width: 899px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href="/scene/opt/kanto-world-2992.avif" media="(min-width: 900px) and (max-width: 2199px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/scene/kanto-world.webp" media="(min-width: 2200px)" fetchpriority="high" />
+    </>}
+    {initialId && env && <>
+    <link rel="preload" as="image" type="image/avif" href={`/scene/opt/${env}-1280.avif`} media="(max-width: 899px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href={`/scene/opt/${env}-1920.avif`} media="(min-width: 900px)" fetchpriority="high" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href={`/models/regular/${initialId}.glb?v=pipeline-20`} crossorigin fetchpriority="high" />
+    </>}
   </head>
   <body>
     <slot />
