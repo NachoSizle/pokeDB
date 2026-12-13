@@ -20,6 +20,16 @@ declare const THREE: any;
    según la categoría, efecto de partículas por tipo,
    impacto, destello y sonido sintetizado. */
 (function(){
+  /* Iconos propios del hábitat: app-3 no puede depender de que
+     app-1 haya exportado ico (una caché mezclada de versiones
+     dejaba ico sin definir, sweepLabel lanzaba y HabStage nunca
+     se definía: sin modelo, sin pedestal y botones vacíos). */
+  var ICO_LOCAL={
+    camera:'<svg class="pico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 7L9.8 3.8h4.4L15.8 7z" fill="currentColor"/><rect x="2.8" y="7" width="18.4" height="13" rx="3" fill="currentColor"/><circle cx="12" cy="13.5" r="4.1" fill="#F8F8F8"/><path d="M8 13.5a4 4 0 0 1 8 0z" fill="#EE1515"/><circle cx="12" cy="13.5" r="1.25" fill="#22242A"/><circle cx="19" cy="9.8" r="1.05" fill="#FACC15"/></svg>',
+    flip:'<svg class="pico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M20.4 8.6A9.4 9.4 0 0 0 5 5.4"/><path d="M3.6 15.4A9.4 9.4 0 0 0 19 18.6"/></g><path d="M4.2 2.6l.9 3.4-3.4.6zM19.8 21.4l-.9-3.4 3.4-.6z" fill="currentColor"/><circle cx="12" cy="12" r="4.4" fill="#F8F8F8"/><path d="M7.7 12a4.3 4.3 0 0 1 8.6 0z" fill="#EE1515"/><circle cx="12" cy="12" r="1.4" fill="#22242A"/></svg>',
+    stop:'<svg class="pico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.4" y="5.4" width="13.2" height="13.2" rx="2.6" fill="currentColor"/></svg>'
+  };
+  var ico=function(name){return ICO_LOCAL[name]||''};
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TYPE_COLORS={"Fuego":0xee8130,"Agua":0x6390f0,"Planta":0x7ac74c,"Eléctrico":0xf7d02c,"Fantasma":0x735797,"Psíquico":0xf95587,"Normal":0xa8a77a,"Hada":0xd685ad,"Veneno":0xa33ea1,"Volador":0xa98ff3,"Hielo":0x96d9d6,"Lucha":0xc22e28,"Tierra":0xe2bf65,"Bicho":0xa6b91a,"Roca":0xb6a136,"Dragón":0x6f35fc,"Acero":0xb7b7ce,"Siniestro":0x705746};
   var TYPE_FX={
@@ -3626,7 +3636,7 @@ declare const THREE: any;
        corrección (la prueba de golpe #003–#009 se vio sin
        aplicar en el dispositivo de Nacho pese a estar en el
        registro; en carga fresca la cara salía compuesta). */
-    if(MODEL_PIPELINE[p.id])url+='?v=perf-5';
+    if(MODEL_PIPELINE[p.id])url+='?v=perf-6';
     return url;
   }
   var modelLibsPromise=null;
@@ -3640,7 +3650,7 @@ declare const THREE: any;
   function ensureModelLibs(){
     if(typeof THREE!=='undefined'&&THREE.GLTFLoader)return Promise.resolve();
     if(!modelLibsPromise){
-      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js')
+      modelLibsPromise=loadScriptOnce('/expedicion/gltf-loader.min.js?v=perf-6')
         .catch(function(err){modelLibsPromise=null;throw err});
     }
     return modelLibsPromise;

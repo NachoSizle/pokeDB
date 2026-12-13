@@ -1904,6 +1904,7 @@ Object.assign(window, { DATA, ico, showToast, envFor: typeof envFor !== 'undefin
   selPoke: typeof selPoke !== 'undefined' ? selPoke : undefined });
 // app-3 lee window.shinyOn: getter sobre la variable viva de app-1.
 Object.defineProperty(window, 'shinyOn', {
+  configurable: true,
   get: function () { return shinyOn; },
   set: function (v: boolean) { shinyOn = v; },
 });

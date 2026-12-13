@@ -19,7 +19,7 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-5'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
+const V = 'perf-6'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
