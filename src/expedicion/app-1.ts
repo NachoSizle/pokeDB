@@ -513,7 +513,7 @@ function openHabitat(){
     window.__ensureHabitat().then(function(){if(habitatOpen)renderHabitat()}).catch(function(){});
   }
   if(closeTimer){clearTimeout(closeTimer);closeTimer=null}
-  habitatOpen=true;document.body.classList.add('hab-open');habEnterFx=true;deckTab='resumen';sheetIx=1;
+  habitatOpen=true;document.body.classList.add('hab-open');habEnterFx=true;deckTab='resumen';sheetIx=0;
   var hv0=document.getElementById('habitat-view');if(hv0)hv0.style.removeProperty('--sheet-h');document.body.style.removeProperty('--sheet-h');
   var vp=document.getElementById('map-viewport');if(vp){vp.classList.add('hab-open');vp.classList.remove('flying')}
   var hv=document.getElementById('habitat-view');if(!hv)return;
@@ -1115,10 +1115,21 @@ function renderHabitat(){
     var tabNav=hd.querySelector('.deck-tabs');
     var tabBtns=hd.querySelectorAll('[data-deck-tab]'),panels=hd.querySelectorAll('[data-deck-panel]');
     function activateTab(btn,focusIt){
-      var key=btn.getAttribute('data-deck-tab');deckTab=key;
+      var key=btn.getAttribute('data-deck-tab'),prevTab=deckTab;deckTab=key;
+      var hvTab=document.getElementById('habitat-view');
+      if(hvTab)hvTab.classList.toggle('combat-on',key==='combate');
       for(var a=0;a<tabBtns.length;a++){var on=tabBtns[a]===btn;tabBtns[a].classList.toggle('on',on);tabBtns[a].setAttribute('aria-selected',on?'true':'false');tabBtns[a].tabIndex=on?0:-1;if(on&&tabNav)tabNav.style.setProperty('--tab-index',a)}
       for(var b=0;b<panels.length;b++){var show=panels[b].getAttribute('data-deck-panel')===key;panels[b].hidden=!show;if(show){panels[b].style.animation='none';void panels[b].offsetWidth;panels[b].style.animation='';panels[b].scrollTop=0}}
-      if(isMobileMap()&&typeof setSheet==='function'){setSheet(key==='combate'?0.54:sheetSnaps()[sheetIx])}
+      if(isMobileMap()&&typeof setSheet==='function'){
+        /* v52: por defecto solo dock mínimo y escena total.
+           Combate no abre hoja: los ataques viven en la escena.
+           Tocar una pestaña de datos despliega su panel; tocar
+           la ya activa lo repliega al dock. */
+        if(key==='combate'){sheetIx=0;setSheet(sheetSnaps()[0])}
+        else if(key===prevTab&&sheetIx>0){sheetIx=0;setSheet(sheetSnaps()[0])}
+        else if(sheetIx===0){sheetIx=1;setSheet(sheetSnaps()[1])}
+        else setSheet(sheetSnaps()[sheetIx]);
+      }
       if(key==='combate'){var fl=hd.querySelectorAll('.hab-fill');for(var c=0;c<fl.length;c++){(function(el,idx){el.style.width='0';setTimeout(function(){el.style.width=el.getAttribute('data-w')+'%'},40+idx*60)})(fl[c],c)}}
       if(focusIt)btn.focus({preventScroll:true});
     }
@@ -1850,12 +1861,14 @@ window.addEventListener('resize',mobileLabels);
 /* Hoja de datos con tres snap points: vistazo, lectura y estudio.
    Se arrastra desde el asa o se toca para ciclar; el héroe se
    reencaja en el hueco libre tras cada cambio. */
-var sheetIx=1;
-function sheetSnaps(){return[0.26,window.innerHeight<=720?0.38:0.34,0.66]}
+var sheetIx=0;
+function sheetSnaps(){return[Math.max(0.085,80/window.innerHeight),window.innerHeight<=720?0.54:0.48,0.74]}
 function setSheet(ratio){
   var hv=document.getElementById('habitat-view');if(!hv)return;
   var px=Math.round(window.innerHeight*ratio)+'px';
   hv.style.setProperty('--sheet-h',px);document.body.style.setProperty('--sheet-h',px);
+  hv.classList.toggle('sheet-collapsed',ratio<0.16);
+  hv.classList.toggle('sheet-open',ratio>=0.16);
   if(window.HabStage&&HabStage.relayout){HabStage.relayout();setTimeout(function(){HabStage.relayout()},480)}
 }
 (function(){
@@ -1864,7 +1877,7 @@ function setSheet(ratio){
   function curRatio(){var hv=document.getElementById('habitat-view');
     var v=hv?parseFloat(hv.style.getPropertyValue('--sheet-h')):0;
     return v?v/window.innerHeight:sheetSnaps()[sheetIx]}
-  function cycle(){sheetIx=sheetIx===1?2:(sheetIx===2?0:1);setSheet(sheetSnaps()[sheetIx])}
+  function cycle(){sheetIx=(sheetIx+1)%3;setSheet(sheetSnaps()[sheetIx])}
   hd.addEventListener('pointerdown',function(e){
     var grab=e.target.closest?e.target.closest('.sheet-grab'):null;
     if(!grab||!isMobileMap())return;
@@ -1879,7 +1892,7 @@ function setSheet(ratio){
     if(Math.abs(dy)>6)moved=true;
     if(!moved)return;
     var hv=document.getElementById('habitat-view');if(!hv)return;
-    var h=Math.max(window.innerHeight*0.24,Math.min(window.innerHeight*0.76,startH+dy));
+    var h=Math.max(80,Math.min(window.innerHeight*0.78,startH+dy));
     hv.style.setProperty('--sheet-h',Math.round(h)+'px');
     document.body.style.setProperty('--sheet-h',Math.round(h)+'px');
     if(window.HabStage&&HabStage.relayout)HabStage.relayout();

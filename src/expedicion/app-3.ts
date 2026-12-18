@@ -1833,14 +1833,16 @@ declare const THREE: any;
     if(!W||!H)return false;
     var mobile=W<=820||(W<=960&&H<=520),left,right,top,bottom;
     if(mobile){
-      left=46;right=W-46;
+      /* v51: la zona del héroe usa casi todo el ancho (los
+         controles ya no son raíles laterales que la estrechen). */
+      left=10;right=W-10;
       var tabs=hv.querySelector('.deck-tabs'),mHead=hv.querySelector('.deck-head');
       /* Bajo la identidad y sobre la fila de controles de escena
          que corona la hoja: el hueco libre real. Con la hoja en
          su snap de estudio el héroe se encoge, nunca se recorta
          ni queda tapado por la hoja o los controles. */
-      bottom=tabs?relBox(tabs).top-10:H-360;
-      top=mHead?relBox(mHead).bottom+6:176;
+      bottom=tabs?relBox(tabs).top-(hv.classList.contains('combat-on')?238:52):H-360; /* v52: en combate el héroe deja sitio al abanico de ataques */
+      top=mHead?relBox(mHead).bottom+2:150;
       /* Medidas imposibles (hoja a medio montar, toolbar de
          Safari cambiando el alto): acotar a la pantalla real
          para que modelo y pedestal nunca nazcan hundidos. */
@@ -1905,8 +1907,8 @@ declare const THREE: any;
     /* v43: en escritorio el héroe domina el arco (hasta 690px de
        ancho y el 86% del alto de la zona) con máximo duro: grande
        y protagonista, sin tapar número ni paneles. */
-    var capW=mobCap?Math.min(ST.zoneW,hv.clientWidth*0.84):Math.min(ST.zoneW*0.92,690);
-    var capH=mobCap?Math.min(ST.zoneH,hv.clientHeight*0.48):Math.min(ST.zoneH*0.86,hv.clientHeight*0.58);
+    var capW=mobCap?Math.min(ST.zoneW,hv.clientWidth*0.96):Math.min(ST.zoneW*0.92,690);
+    var capH=mobCap?Math.min(ST.zoneH*(hv.classList.contains('sheet-open')?0.9:1),hv.clientHeight*(hv.classList.contains('sheet-open')?0.36:0.64)):Math.min(ST.zoneH*0.86,hv.clientHeight*0.58);
     var boxW=Math.min(capW,ST.zoneW*factor),boxH=Math.min(capH,ST.zoneH*factor);
     var bb=spriteBBox||{x0:0,y0:0,x1:1,y1:1,axis:.5};
     var axis=(bb.axis==null?.5:bb.axis);
@@ -1943,8 +1945,8 @@ declare const THREE: any;
     /* Desplazamientos en la rejilla de píxel de dispositivo: un
        desplazamiento fraccionario re-muestrea el sprite. */
     mainImg.style.transform='translate('+(Math.round(dx/step)*step)+'px,'+(Math.round(dy/step)*step)+'px)';
-    if(!mobCap){
-      /* Centro óptico: la base se coloca para que el cuerpo del
+    if(true){
+      /* Centro óptico (también móvil v51): la base se coloca para que el cuerpo del
          Pokémon presida el arco, no para que caiga al fondo de la
          zona. Especies bajas y anchas suben con su claro de suelo;
          las altas apoyan en el suelo del arco. */
@@ -4955,7 +4957,15 @@ declare const THREE: any;
       if(!ST.zoneH)layoutStage();
       var wpp=8.54/Math.max(1,hv.clientHeight);
       var stageCx=(ST.cx-hv.clientWidth/2)*wpp;
-      var pedTopY=0.1+(hv.clientHeight/2-(ST.bottom+8))*wpp;
+      var deskScene0=hv.clientWidth>820&&hv.clientHeight>520;
+      /* v51 móvil: el héroe se centra verticalmente en su zona.
+         Antes los pies se anclaban al fondo y las especies
+         anchas (Pinsir) quedaban bajas con medio hábitat vacío
+         arriba. El pedestal sube con él; las altas apoyan abajo. */
+      var heroBottomPx=deskScene0?ST.bottom:Math.round(clamp(
+        ST.top+ST.zoneH/2+(ST.contentH||ST.zoneH*0.7)/2,
+        ST.top+(ST.contentH||0),ST.bottom));
+      var pedTopY=0.1+(hv.clientHeight/2-(heroBottomPx+8))*wpp;
       var pedBob=(moveOn&&!reduced?Math.sin(t*1.5)*0.02:0);
       var deskScene=hv.clientWidth>820&&hv.clientHeight>520;
       /* v43: el pedestal deja de ser un disco gigante vacío. En
@@ -4975,14 +4985,14 @@ declare const THREE: any;
       var pedContentW=(ST.contentW||ST.zoneW*0.7)/presentScale;
       var pedWpx=deskScene
         ?clamp(pedContentW*0.74,236,470)
-        :Math.min(ST.zoneW*1.04,Math.max(230,pedContentW*1.04+36));
+        :Math.min(ST.zoneW*0.88,Math.max(210,pedContentW*0.90));
       var pedS=pedWpx*wpp/4.8;
       var pedY=pedTopY-(deskScene?0.035:0.09);
-      if(pedestal){pedestal.position.set(stageCx,pedY+pedBob,0);pedestal.scale.set(pedS,deskScene?0.30:0.75,pedS)}
+      if(pedestal){pedestal.position.set(stageCx,pedY+pedBob,0);pedestal.scale.set(pedS,deskScene?0.30:0.45,pedS)}
       if(trimRing){trimRing.position.set(stageCx,pedTopY+pedBob,0);trimRing.scale.set(pedS,pedS,1);
         if(trimRing.material)trimRing.material.opacity=deskScene?0.55:0.85}
-      var heroCyPx=ST.bottom-(ST.contentH||ST.zoneH*0.7)/2;
-      var sceneCy=0.1+(hv.clientHeight/2-(deskScene?heroCyPx:ST.top+ST.zoneH/2))*wpp;
+      var heroCyPx=heroBottomPx-(ST.contentH||ST.zoneH*0.7)/2;
+      var sceneCy=0.1+(hv.clientHeight/2-heroCyPx)*wpp;
       rings.forEach(function(r){r.position.x=stageCx;r.position.y=sceneCy});
       if(totem){totem.position.x=stageCx;totem.position.y=sceneCy}
       if(modelGroup&&modelObj&&modelVisible){
@@ -5148,7 +5158,9 @@ declare const THREE: any;
     relayout:function(){resize()},
     heroCenter:function(){
       if(!ST.zoneH)layoutStage();
-      return {x:ST.cx,y:ST.bottom-(ST.contentH||ST.zoneH*0.7)/2,groundY:ST.bottom};
+      var desk=hv.clientWidth>820&&hv.clientHeight>520;
+      var hb=desk?ST.bottom:Math.round(clamp(ST.top+ST.zoneH/2+(ST.contentH||ST.zoneH*0.7)/2,ST.top+(ST.contentH||0),ST.bottom));
+      return {x:ST.cx,y:hb-(ST.contentH||ST.zoneH*0.7)/2,groundY:hb};
     },
     isModelVisible:function(){return !!modelVisible},
     capture:function(on){
