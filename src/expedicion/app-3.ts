@@ -1833,13 +1833,13 @@ declare const THREE: any;
     if(!W||!H)return false;
     var mobile=W<=820||(W<=960&&H<=520),left,right,top,bottom;
     if(mobile){
-      left=58;right=W-58;
+      left=46;right=W-46;
       var tabs=hv.querySelector('.deck-tabs'),mHead=hv.querySelector('.deck-head');
       /* Bajo la identidad y sobre la fila de controles de escena
          que corona la hoja: el hueco libre real. Con la hoja en
          su snap de estudio el héroe se encoge, nunca se recorta
          ni queda tapado por la hoja o los controles. */
-      bottom=tabs?relBox(tabs).top-66:H-420;
+      bottom=tabs?relBox(tabs).top-10:H-360;
       top=mHead?relBox(mHead).bottom+6:176;
       /* Medidas imposibles (hoja a medio montar, toolbar de
          Safari cambiando el alto): acotar a la pantalla real
@@ -1905,8 +1905,8 @@ declare const THREE: any;
     /* v43: en escritorio el héroe domina el arco (hasta 690px de
        ancho y el 86% del alto de la zona) con máximo duro: grande
        y protagonista, sin tapar número ni paneles. */
-    var capW=mobCap?Math.min(ST.zoneW,hv.clientWidth*0.74):Math.min(ST.zoneW*0.92,690);
-    var capH=mobCap?Math.min(ST.zoneH,hv.clientHeight*0.36):Math.min(ST.zoneH*0.86,hv.clientHeight*0.58);
+    var capW=mobCap?Math.min(ST.zoneW,hv.clientWidth*0.84):Math.min(ST.zoneW*0.92,690);
+    var capH=mobCap?Math.min(ST.zoneH,hv.clientHeight*0.48):Math.min(ST.zoneH*0.86,hv.clientHeight*0.58);
     var boxW=Math.min(capW,ST.zoneW*factor),boxH=Math.min(capH,ST.zoneH*factor);
     var bb=spriteBBox||{x0:0,y0:0,x1:1,y1:1,axis:.5};
     var axis=(bb.axis==null?.5:bb.axis);

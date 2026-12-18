@@ -19,7 +19,7 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-8'; // perf-7 + hábitat cargado desde app-1 (IIFE saltaba wrappers); bump anti-caché inmutable
+const V = 'mobile-v50'; // perf-8 + rediseño móvil escena primero; bump anti-caché inmutable
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>

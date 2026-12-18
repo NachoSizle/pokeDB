@@ -1118,6 +1118,7 @@ function renderHabitat(){
       var key=btn.getAttribute('data-deck-tab');deckTab=key;
       for(var a=0;a<tabBtns.length;a++){var on=tabBtns[a]===btn;tabBtns[a].classList.toggle('on',on);tabBtns[a].setAttribute('aria-selected',on?'true':'false');tabBtns[a].tabIndex=on?0:-1;if(on&&tabNav)tabNav.style.setProperty('--tab-index',a)}
       for(var b=0;b<panels.length;b++){var show=panels[b].getAttribute('data-deck-panel')===key;panels[b].hidden=!show;if(show){panels[b].style.animation='none';void panels[b].offsetWidth;panels[b].style.animation='';panels[b].scrollTop=0}}
+      if(isMobileMap()&&typeof setSheet==='function'){setSheet(key==='combate'?0.54:sheetSnaps()[sheetIx])}
       if(key==='combate'){var fl=hd.querySelectorAll('.hab-fill');for(var c=0;c<fl.length;c++){(function(el,idx){el.style.width='0';setTimeout(function(){el.style.width=el.getAttribute('data-w')+'%'},40+idx*60)})(fl[c],c)}}
       if(focusIt)btn.focus({preventScroll:true});
     }
@@ -1850,7 +1851,7 @@ window.addEventListener('resize',mobileLabels);
    Se arrastra desde el asa o se toca para ciclar; el héroe se
    reencaja en el hueco libre tras cada cambio. */
 var sheetIx=1;
-function sheetSnaps(){return[0.30,window.innerHeight<=720?0.44:0.40,0.68]}
+function sheetSnaps(){return[0.26,window.innerHeight<=720?0.38:0.34,0.66]}
 function setSheet(ratio){
   var hv=document.getElementById('habitat-view');if(!hv)return;
   var px=Math.round(window.innerHeight*ratio)+'px';
