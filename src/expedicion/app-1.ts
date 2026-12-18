@@ -478,6 +478,11 @@ function tweenCam(toScale,toX,toY,dur,done){
   camAnim=requestAnimationFrame(step);
 }
 function flyToPokemon(id,opts){
+  /* Hábitat 3D en camino durante el vuelo: este runtime va en
+     IIFE y las llamadas internas no pasan por los wrappers de
+     window de la isla Astro; sin este puente el modelo nunca
+     cargaba al entrar desde el mapa. */
+  if(window.__ensureHabitat)window.__ensureHabitat().catch(function(){});
   clearZoneFocus();
   selected=id;hasSel=true;if(!(opts&&opts.preserveShiny))shinyOn=false;visited[id]=true;
   renderSelectors();renderFieldLog(true);
@@ -501,6 +506,12 @@ function flyToPlace(x,y,label){
   tweenCam(0.8,vp.clientWidth/2-x*0.8,vp.clientHeight/2-y*0.8,1000,null);
 }
 function openHabitat(){
+  /* Si el hábitat 3D aún no llegó (entrada directa sin vuelo),
+     cargarlo y re-renderizar la ficha al llegar: setPokemon
+     pone el modelo. Nunca pedestal vacío para siempre. */
+  if(!window.HabStage&&window.__ensureHabitat){
+    window.__ensureHabitat().then(function(){if(habitatOpen)renderHabitat()}).catch(function(){});
+  }
   if(closeTimer){clearTimeout(closeTimer);closeTimer=null}
   habitatOpen=true;document.body.classList.add('hab-open');habEnterFx=true;deckTab='resumen';sheetIx=1;
   var hv0=document.getElementById('habitat-view');if(hv0)hv0.style.removeProperty('--sheet-h');document.body.style.removeProperty('--sheet-h');

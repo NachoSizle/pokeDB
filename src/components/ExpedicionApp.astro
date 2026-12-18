@@ -19,7 +19,7 @@ import markup from '../expedicion/markup.html?raw';
 
 interface Props { initialId?: number }
 const { initialId } = Astro.props;
-const V = 'perf-7'; // revert perf-4 (regresión) + fix mapa; bump anti-caché inmutable
+const V = 'perf-8'; // perf-7 + hábitat cargado desde app-1 (IIFE saltaba wrappers); bump anti-caché inmutable
 ---
 <div set:html={markup} />
 <script is:inline defer src={`/expedicion/app-1.min.js?v=${V}`}></script>
@@ -83,6 +83,12 @@ const V = 'perf-7'; // revert perf-4 (regresión) + fix mapa; bump anti-caché i
       }
       return habitatPromise;
     }
+    // app-1 va envuelto en IIFE (Bun): sus llamadas internas
+    // flyToPokemon/openHabitat NO pasan por los wrappers de
+    // window de abajo, así que el hábitat nunca se ejecutaba
+    // al entrar desde el mapa (solo prefetch). app-1 llama a
+    // este puente directamente.
+    window.__ensureHabitat = ensureHabitat;
     // BFCache: una página restaurada puede traer JS de una
     // versión anterior mezclado con HTML nuevo. Recargar una vez.
     window.addEventListener('pageshow', function (e) {
